@@ -1,0 +1,12 @@
+# Server runtime & backups
+cache/
+_backup_*/
+*.log
+*.tmp
+
+# Secrets / environment configs (contains sv_licenseKey & DB credentials)
+server.cfg
+server.cfg.bkp
+
+# Dependencies
+**/node_modules/

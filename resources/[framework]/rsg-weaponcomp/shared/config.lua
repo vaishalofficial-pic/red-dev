@@ -1,0 +1,1045 @@
+Config = {}
+
+Config.PlayerProps = {}
+
+-- Placement settings
+Config.PlaceDistance = 5.0
+Config.UseDistance = 6.0 -- max distance (server-checked) from a workbench to buy/reset modifications
+Config.SetupTime = 10000 -- ms to set up a workbench after placing it (cancellable)
+
+-- Items and limits
+Config.RepairItem = 'weapon_repair_kit'
+Config.GunOilItem = 'weapon_gun_oil' -- quick clean: removes dirt/soot only (does not restore condition)
+Config.GunOilTime = 6000             -- ms the oiling animation takes
+Config.Gunsmithitem = 'gunsmith'
+Config.RequiredJob = nil -- Job name required to use gunsmith item (set to nil to disable)
+Config.Gunsmithprop = `p_gunsmithprops09x`
+Config.MaxGunsites = 6
+Config.PaymentType = 'cash'
+Config.animationSave = 10000
+
+-- Database: tables are created automatically on start. Set false to import installation/database.sql manually.
+Config.AutoDatabase = true
+
+-- Push-to-talk: keep voice chat usable while the customisation menu has focus.
+Config.AllowPushToTalkWhileOpen = true
+Config.PushToTalkControls = {
+    0x4BC9DABB, -- INPUT_PUSH_TO_TALK
+}
+
+-- Workbench access
+Config.DefaultAccess = 'everyone' -- who may use a new player workbench: 'everyone' | 'owner' | 'job' | 'gang'
+Config.WorkbenchExpireDays = 0    -- remove player workbenches unused for this many days (0 = never)
+
+-- Admin tools (public workbenches: anyone can use them, they never expire and do not count toward MaxGunsites)
+Config.AdminPermission = 'admin'
+Config.CommandAdminPlace = 'createworkbench'
+Config.CommandAdminList = 'listworkbenches'
+Config.CommandAdminRemove = 'removeworkbench'
+
+-- Gunsmith job: discount on every purchase while the player holds the job
+Config.GunsmithJobs = {
+    gunsmith = { discount = 0.25, requireDuty = true }, -- 25% off
+}
+
+-- Gunsmith skill: buying parts earns XP; higher levels unlock categories (disabled by default)
+Config.Skill = {
+    Enabled = false,
+    MetaKey = 'gunsmithxp',
+    XPPerPurchase = 10,
+    XPJobBonus = 5,      -- extra XP when the player holds a job from Config.GunsmithJobs
+    Levels = { 0, 100, 300, 600, 1000 }, -- XP needed for level 1..5
+    Unlocks = {           -- category = minimum level (categories not listed are always available)
+        -- BARREL = 2,
+        -- GRIP = 3,
+    },
+}
+
+-- Materials: items consumed per category when buying a part (empty = no materials needed)
+Config.PartItems = {
+    -- BARREL = { { item = 'steel', amount = 1 } },
+}
+
+-- Saved loadouts per weapon
+Config.MaxPresets = 5
+
+-- Weapon identity (custom name and engraving written to the weapon item)
+Config.Identity = {
+    Enabled = true,
+    NamePrice = 5.0,
+    EngravePrice = 10.0,
+    MaxNameLength = 24,
+    MaxEngravingLength = 40,
+}
+
+-- Zone settings
+Config.gunZoneActive = false
+Config.gunZoneSize = 3.0
+Config.showTextZone = false
+
+-- Camera settings
+Config.distBack = 0.7 -- camera distance as a multiple of the weapon's length
+Config.distFov = 60.0
+
+Config.showStats = true
+Config.Commandinspect = "w_inspect"
+Config.Commandloadweapon = "loadweapon"
+Config.Commandequipscope = "scope"
+Config.Commanddesequipscope = "unscope"
+
+-- Prompt controls
+Config.prompts = {
+    zoIn = 0x62800C92,
+    zoOut = 0x8BDE7443,
+    ranPos = 0x7F8D09B8,
+    re = 0x9959A6F0,
+    rotLeft = 0xA65EBAB4,  -- INPUT_FRONTEND_LEFT (left arrow)
+    rotRight = 0xDEB34313, -- INPUT_FRONTEND_RIGHT (right arrow)
+}
+Config.camRotateSpeed = 90.0 -- camera orbit speed in degrees per second
+
+-- Camera focus when a part is changed in the menu.
+-- at   = position along the weapon (0.0 = stock/grip end, 1.0 = muzzle)
+-- zoom = camera distance as a multiple of the weapon's length (smaller = closer)
+-- Keys match a category exactly, or as a prefix (e.g. 'BARREL' covers BARREL_TINT)
+Config.AutoFocusDefault = true -- players can toggle it in the menu; their choice is remembered
+Config.PartFocus = {
+    BARREL = { at = 0.80, zoom = 0.40 },
+    SIGHT = { at = 0.90, zoom = 0.30 },
+    SCOPE = { at = 0.50, zoom = 0.35 },
+    TUBE = { at = 0.75, zoom = 0.40 },
+    MAG = { at = 0.45, zoom = 0.35 },
+    CLIP = { at = 0.45, zoom = 0.35 },
+    CYLINDER = { at = 0.55, zoom = 0.30 },
+    FRAME = { at = 0.45, zoom = 0.40 },
+    HAMMER = { at = 0.40, zoom = 0.25 },
+    TRIGGER = { at = 0.40, zoom = 0.25 },
+    GRIP = { at = 0.15, zoom = 0.35 },      -- wood stock on long arms, grip on pistols
+    GRIPSTOCK = { at = 0.15, zoom = 0.35 },
+    STOCK = { at = 0.10, zoom = 0.35 },
+    WRAP = { at = 0.60, zoom = 0.40 },
+    STRAP = { at = 0.45, zoom = 0.50 },
+    MELEE_BLADE = { at = 0.70, zoom = 0.45 },
+}
+
+--------------------
+-- WEAPON RESTRICTIONS
+--------------------
+-- Weapons that can not be customised at the gunsmith
+Config.WeaponRestriction = {
+    'WEAPON_MELEE_CLEAVER',
+    'WEAPON_MELEE_HATCHET',
+    'WEAPON_MELEE_HATCHET_DOUBLE_BIT',
+    'WEAPON_MELEE_HATCHET_HEWING',
+    'WEAPON_MELEE_HATCHET_HUNTER',
+    'WEAPON_MELEE_HATCHET_VIKING',
+    'WEAPON_THROWN_TOMAHAWK',
+    'WEAPON_THROWN_THROWING_KNIVES',
+    'WEAPON_THROWN_DYNAMITE',
+    'WEAPON_KIT_BINOCULARS',
+    'WEAPON_LASSO',
+    'WEAPON_LASSO_REINFORCED',
+    'WEAPON_REVOLVER_CATTLEMAN_MEXICAN',
+    'WEAPON_REVOLVER_NAVY_CROSSOVER',
+}
+
+--------------------
+-- PRICES
+--------------------
+Config.RemovePrice = 0.3
+
+Config.price = {
+    -- Parts
+    ["BARREL"] = 1.00,
+    ["GRIP"] = 1.00,
+    ["SIGHT"] = 1.00,
+    ["FRAME_VERTDATA"] = 1.00,
+    ["CLIP"] = 1.00,
+    ["TUBE"] = 1.00,
+    ["MAG"] = 1.00,
+    ["STOCK"] = 1.00,
+    ["SCOPE"] = 2.00,
+    
+    -- Wraps
+    ["WRAP"] = 1.00,
+    ["WRAP_MATERIAL"] = 0.75,
+    ["WRAP_TINT"] = 0.50,
+    
+    -- Gripstock
+    ["GRIPSTOCK_TINT"] = 0.50,
+    ["GRIPSTOCK_ENGRAVING"] = 1.50,
+    
+    -- Grip
+    ["GRIP_MATERIAL"] = 1.00,
+    ["GRIP_TINT"] = 0.50,
+    
+    -- Frame
+    ["FRAME_MATERIAL"] = 1.00,
+    ["FRAME_ENGRAVING"] = 1.50,
+    ["FRAME_ENGRAVING_MATERIAL"] = 0.75,
+    
+    -- Barrel
+    ["BARREL_MATERIAL"] = 1.00,
+    ["BARREL_ENGRAVING"] = 1.50,
+    ["BARREL_ENGRAVING_MATERIAL"] = 0.75,
+    ["BARREL_RIFLING"] = 1.00,
+    ["BARREL_TINT"] = 0.50,
+    
+    -- Cylinder
+    ["CYLINDER_MATERIAL"] = 1.00,
+    ["CYLINDER_ENGRAVING"] = 1.50,
+    ["CYLINDER_ENGRAVING_MATERIAL"] = 0.75,
+    ["CYLINDER_TINT"] = 0.50,
+    
+    -- Trigger/Hammer/Sight
+    ["TRIGGER_MATERIAL"] = 0.75,
+    ["TRIGGER_TINT"] = 0.50,
+    ["HAMMER_MATERIAL"] = 0.75,
+    ["SIGHT_MATERIAL"] = 0.75,
+    
+    -- Melee
+    ["MELEE_BLADE_MATERIAL"] = 1.00,
+    ["MELEE_BLADE_ENGRAVING"] = 1.50,
+    ["MELEE_BLADE_ENGRAVING_MATERIAL"] = 0.75,
+    ["STRAP"] = 1.00,
+    ["STRAP_TINT"] = 0.50,
+    
+    -- Misc
+    ["TORCH_MATCHSTICK"] = 0.50,
+}
+
+--------------------
+-- SHARED COMPONENT RULES
+-- Weapon-type (Config.Shared) categories are only offered when the weapon fits:
+--   part   = the weapon must define this category in Config.Specific (e.g. no wrap, no wrap tints)
+--   weapon = the weapon name must contain one of these strings
+-- Categories a weapon defines in Config.Specific always replace the shared version.
+--------------------
+Config.SharedRequires = {
+    WRAP_MATERIAL = { part = 'WRAP' },
+    WRAP_TINT = { part = 'WRAP' },
+    SCOPE = { part = 'SCOPE' },
+    CYLINDER_MATERIAL = { weapon = { 'REVOLVER' } },
+    CYLINDER_ENGRAVING = { weapon = { 'REVOLVER' } },
+    CYLINDER_ENGRAVING_MATERIAL = { weapon = { 'REVOLVER' } },
+}
+
+-- List helpers (keep the long component lists short and readable)
+--   seq('COMPONENT_X_', 1, 10) -> { 'COMPONENT_X_1', ..., 'COMPONENT_X_10' }
+--   join(a, b, ...)            -> a followed by b followed by ...
+local function seq(prefix, from, to)
+    local list = {}
+    for i = from, to do list[#list + 1] = prefix .. i end
+    return list
+end
+
+local function join(...)
+    local list = {}
+    for _, part in ipairs({ ... }) do
+        for _, v in ipairs(part) do list[#list + 1] = v end
+    end
+    return list
+end
+
+-- Lists reused by several weapons / weapon types
+-- (shared references; they are never modified at runtime)
+local LONGARM_BARREL_ENGRAVING_MATERIAL = seq('COMPONENT_LONGARM_BARREL_ENGRAVING_MATERIAL_', 1, 14)
+
+local LONGARM_BARREL_MATERIAL = seq('COMPONENT_LONGARM_BARREL_MATERIAL_', 1, 10)
+
+local LONGARM_CYLINDER_ENGRAVING_MATERIAL = seq('COMPONENT_LONGARM_CYLINDER_ENGRAVING_MATERIAL_', 1, 14)
+
+local LONGARM_CYLINDER_MATERIAL = seq('COMPONENT_LONGARM_CYLINDER_MATERIAL_', 1, 10)
+
+local LONGARM_FRAME_ENGRAVING_MATERIAL = seq('COMPONENT_LONGARM_FRAME_ENGRAVING_MATERIAL_', 1, 14)
+
+local LONGARM_FRAME_MATERIAL = seq('COMPONENT_LONGARM_FRAME_MATERIAL_', 1, 10)
+
+local LONGARM_GRIPSTOCK_TINT = join(
+    seq('COMPONENT_LONGARM_GRIPSTOCK_TINT_A_', 1, 8),
+    seq('COMPONENT_LONGARM_GRIPSTOCK_TINT_B_', 1, 8),
+    {
+        'COMPONENT_LONGARM_GRIPSTOCK_TINT_GUTTAPERCHA',
+        'COMPONENT_LONGARM_GRIPSTOCK_TINT_PEARL',
+        'COMPONENT_LONGARM_GRIPSTOCK_TINT_GRAY_BIRCH',
+        'COMPONENT_LONGARM_GRIPSTOCK_TINT_BURLED',
+    }
+)
+
+local LONGARM_HAMMER_MATERIAL = seq('COMPONENT_LONGARM_HAMMER_MATERIAL_', 1, 10)
+
+local LONGARM_SIGHT_MATERIAL = seq('COMPONENT_LONGARM_SIGHT_MATERIAL_', 1, 10)
+
+local LONGARM_STRAP_TINT = join(
+    seq('COMPONENT_LONGARM_STRAP_TINT_A_', 1, 8),
+    {
+        'COMPONENT_LONGARM_STRAP_TINT_RED',
+        'COMPONENT_LONGARM_STRAP_TINT_BLUE',
+        'COMPONENT_LONGARM_STRAP_TINT_GREEN',
+        'COMPONENT_LONGARM_STRAP_TINT_ORANGE',
+        'COMPONENT_LONGARM_STRAP_TINT_PINK',
+        'COMPONENT_LONGARM_STRAP_TINT_PURPLE',
+        'COMPONENT_LONGARM_STRAP_TINT_WHITE',
+        'COMPONENT_LONGARM_STRAP_TINT_BLACK',
+        'COMPONENT_LONGARM_STRAP_TINT_BROWN',
+        'COMPONENT_LONGARM_STRAP_TINT_GREY',
+    }
+)
+
+local LONGARM_TRIGGER_MATERIAL = seq('COMPONENT_LONGARM_TRIGGER_MATERIAL_', 1, 10)
+
+local LONGARM_WRAP_TINT = join(
+    {
+        'COMPONENT_LONGARM_WRAP_TINT_WHITE',
+        'COMPONENT_LONGARM_WRAP_TINT_BLACK',
+        'COMPONENT_LONGARM_WRAP_TINT_RED',
+        'COMPONENT_LONGARM_WRAP_TINT_BLUE',
+        'COMPONENT_LONGARM_WRAP_TINT_GREEN',
+        'COMPONENT_LONGARM_WRAP_TINT_ORANGE',
+        'COMPONENT_LONGARM_WRAP_TINT_PINK',
+        'COMPONENT_LONGARM_WRAP_TINT_PURPLE',
+        'COMPONENT_LONGARM_WRAP_TINT_GREY',
+        'COMPONENT_LONGARM_WRAP_TINT_BROWN',
+    },
+    seq('COMPONENT_LONGARM_WRAP_TINT_A_', 1, 8),
+    seq('COMPONENT_LONGARM_WRAP_TINT_B_', 1, 8),
+    seq('COMPONENT_LONGARM_WRAP_TINT_C_', 1, 9),
+    seq('COMPONENT_LONGARM_WRAP_TINT_D_', 1, 8),
+    seq('COMPONENT_LONGARM_WRAP_TINT_E_', 1, 10),
+    { 'COMPONENT_LONGARM_WRAP_TINT_POLKADOT_DEFAULT' },
+    seq('COMPONENT_LONGARM_WRAP_TINT_POLKADOT_', 1, 5),
+    { 'COMPONENT_LONGARM_WRAP_TINT_NATIVE_DEFAULT' },
+    seq('COMPONENT_LONGARM_WRAP_TINT_NATIVE_', 1, 5),
+    { 'COMPONENT_LONGARM_WRAP_TINT_TARTAN_DEFAULT' },
+    seq('COMPONENT_LONGARM_WRAP_TINT_TARTAN_', 1, 5)
+)
+
+local REPEATER_WRAP_TINT = join(
+    {
+        'COMPONENT_LONGARM_WRAP_TINT_WHITE',
+        'COMPONENT_LONGARM_WRAP_TINT_BLACK',
+        'COMPONENT_LONGARM_WRAP_TINT_RED',
+        'COMPONENT_LONGARM_WRAP_TINT_BLUE',
+        'COMPONENT_LONGARM_WRAP_TINT_GREEN',
+        'COMPONENT_LONGARM_WRAP_TINT_ORANGE',
+        'COMPONENT_LONGARM_WRAP_TINT_PINK',
+        'COMPONENT_LONGARM_WRAP_TINT_PURPLE',
+        'COMPONENT_LONGARM_WRAP_TINT_GREY',
+        'COMPONENT_LONGARM_WRAP_TINT_BROWN',
+    },
+    seq('COMPONENT_LONGARM_WRAP_TINT_A_', 1, 8),
+    seq('COMPONENT_LONGARM_WRAP_TINT_B_', 1, 8),
+    seq('COMPONENT_LONGARM_WRAP_TINT_C_', 1, 8),
+    seq('COMPONENT_LONGARM_WRAP_TINT_D_', 1, 8),
+    seq('COMPONENT_LONGARM_WRAP_TINT_E_', 1, 8)
+)
+
+--------------------
+-- SHARED COMPONENTS
+--------------------
+Config.Shared = {
+    ['LONGARM'] = {
+        ['BARREL_ENGRAVING'] = seq('COMPONENT_LONGARM_BARREL_ENGRAVING_', 1, 4),
+        ['BARREL_ENGRAVING_MATERIAL'] = LONGARM_BARREL_ENGRAVING_MATERIAL,
+        ['BARREL_MATERIAL'] = LONGARM_BARREL_MATERIAL,
+        ['BARREL_RIFLING'] = { 'COMPONENT_LONGARM_BARREL_RIFLING_1' },
+        ['CYLINDER_ENGRAVING'] = seq('COMPONENT_LONGARM_CYLINDER_ENGRAVING_', 1, 4),
+        ['CYLINDER_ENGRAVING_MATERIAL'] = LONGARM_CYLINDER_ENGRAVING_MATERIAL,
+        ['CYLINDER_MATERIAL'] = LONGARM_CYLINDER_MATERIAL,
+        ['FRAME_ENGRAVING'] = seq('COMPONENT_LONGARM_FRAME_ENGRAVING_', 1, 4),
+        ['FRAME_ENGRAVING_MATERIAL'] = LONGARM_FRAME_ENGRAVING_MATERIAL,
+        ['FRAME_MATERIAL'] = LONGARM_FRAME_MATERIAL,
+        ['GRIPSTOCK_ENGRAVING'] = seq('COMPONENT_LONGARM_GRIPSTOCK_ENGRAVING_', 1, 6),
+        ['GRIPSTOCK_TINT'] = LONGARM_GRIPSTOCK_TINT,
+        ['GRIP_MATERIAL'] = { 'COMPONENT_LONGARM_GRIP_MATERIAL_BURLED' },
+        ['HAMMER_MATERIAL'] = LONGARM_HAMMER_MATERIAL,
+        ['SCOPE'] = { 'COMPONENT_RIFLE_SCOPE02', 'COMPONENT_RIFLE_SCOPE03', 'COMPONENT_RIFLE_SCOPE04' },
+        ['SIGHT_MATERIAL'] = LONGARM_SIGHT_MATERIAL,
+        ['STRAP'] = {
+            'COMPONENT_REPEATER_STRAP01',
+            'COMPONENT_RIFLE_CS_STRAP01',
+            'COMPONENT_REPEATER_CLOTH_STRAP01',
+            'COMPONENT_LEFTSHOULDER_STRAP01',
+        },
+        ['STRAP_TINT'] = LONGARM_STRAP_TINT,
+        ['TRIGGER_MATERIAL'] = LONGARM_TRIGGER_MATERIAL,
+        ['WRAP_MATERIAL'] = { 'COMPONENT_LONGARM_WRAP_MATERIAL_LEATHER', 'COMPONENT_LONGARM_WRAP_MATERIAL_CLOTH' },
+        ['WRAP_TINT'] = LONGARM_WRAP_TINT,
+    },
+
+    ['MELEE_BLADE'] = {
+        ['GRIP_TINT'] = join(
+            seq('COMPONENT_MELEE_GRIP_TINT_A_', 1, 8),
+            seq('COMPONENT_MELEE_GRIP_TINT_B_', 1, 8),
+            seq('COMPONENT_MELEE_GRIP_TINT_C_', 1, 8),
+            seq('COMPONENT_MELEE_GRIP_TINT_D_', 1, 8),
+            seq('COMPONENT_MELEE_GRIP_TINT_E_', 1, 8),
+            {
+                'COMPONENT_MELEE_GRIP_TINT_GRAY_BIRCH',
+                'COMPONENT_MELEE_GRIP_TINT_RED',
+                'COMPONENT_MELEE_GRIP_TINT_PEARL',
+                'COMPONENT_MELEE_GRIP_TINT_BURLED',
+                'COMPONENT_MELEE_GRIP_TINT_GUTTAPERCHA',
+            }
+        ),
+        ['MELEE_BLADE_ENGRAVING'] = {
+            'COMPONENT_MELEE_BLADE_ENGRAVING_1',
+            'COMPONENT_MELEE_BLADE_ENGRAVING_2',
+            'COMPONENT_MELEE_BLADE_ENGRAVING_3',
+        },
+        ['MELEE_BLADE_ENGRAVING_MATERIAL'] = join(
+            seq('COMPONENT_MELEE_BLADE_ENGRAVING_MATERIAL_', 1, 9),
+            seq('COMPONENT_MELEE_BLADE_ENGRAVING_MATERIAL_', 11, 14)
+        ),
+        ['MELEE_BLADE_MATERIAL'] = seq('COMPONENT_MELEE_BLADE_MATERIAL_', 1, 9),
+    },
+
+    ['SHORTARM'] = {
+        ['BARREL_ENGRAVING'] = seq('COMPONENT_SHORTARM_BARREL_ENGRAVING_', 1, 4),
+        ['BARREL_ENGRAVING_MATERIAL'] = seq('COMPONENT_SHORTARM_BARREL_ENGRAVING_MATERIAL_', 1, 14),
+        ['BARREL_MATERIAL'] = seq('COMPONENT_SHORTARM_BARREL_MATERIAL_', 1, 10),
+        ['BARREL_RIFLING'] = { 'COMPONENT_SHORTARM_BARREL_RIFLING_1' },
+        ['CYLINDER_ENGRAVING'] = seq('COMPONENT_SHORTARM_CYLINDER_ENGRAVING_', 1, 4),
+        ['CYLINDER_ENGRAVING_MATERIAL'] = seq('COMPONENT_SHORTARM_CYLINDER_ENGRAVING_MATERIAL_', 1, 14),
+        ['CYLINDER_MATERIAL'] = seq('COMPONENT_SHORTARM_CYLINDER_MATERIAL_', 1, 10),
+        ['FRAME_ENGRAVING'] = seq('COMPONENT_SHORTARM_FRAME_ENGRAVING_', 1, 4),
+        ['FRAME_ENGRAVING_MATERIAL'] = seq('COMPONENT_SHORTARM_FRAME_ENGRAVING_MATERIAL_', 1, 14),
+        ['FRAME_MATERIAL'] = seq('COMPONENT_SHORTARM_FRAME_MATERIAL_', 1, 10),
+        ['GRIPSTOCK_ENGRAVING'] = seq('COMPONENT_SHORTARM_GRIPSTOCK_ENGRAVING_', 1, 6),
+        ['GRIPSTOCK_TINT'] = join(
+            seq('COMPONENT_SHORTARM_GRIPSTOCK_TINT_A_', 1, 8),
+            seq('COMPONENT_SHORTARM_GRIPSTOCK_TINT_B_', 1, 8),
+            {
+                'COMPONENT_SHORTARM_GRIPSTOCK_TINT_GUTTAPERCHA',
+                'COMPONENT_SHORTARM_GRIPSTOCK_TINT_PEARL',
+                'COMPONENT_SHORTARM_GRIPSTOCK_TINT_GRAY_BIRCH',
+                'COMPONENT_SHORTARM_GRIPSTOCK_TINT_BURLED',
+            }
+        ),
+        ['GRIP_MATERIAL'] = { 'COMPONENT_SHORTARM_GRIP_MATERIAL_PEARL', 'COMPONENT_SHORTARM_GRIP_MATERIAL_BURLED' },
+        ['HAMMER_MATERIAL'] = seq('COMPONENT_SHORTARM_HAMMER_MATERIAL_', 1, 10),
+        ['SIGHT_MATERIAL'] = seq('COMPONENT_SHORTARM_SIGHT_MATERIAL_', 1, 10),
+        ['TRIGGER_MATERIAL'] = seq('COMPONENT_SHORTARM_TRIGGER_MATERIAL_', 1, 10),
+        ['WRAP_MATERIAL'] = { 'COMPONENT_SHORTARM_WRAP_MATERIAL_LEATHER', 'COMPONENT_SHORTARM_WRAP_MATERIAL_CLOTH' },
+        ['WRAP_TINT'] = join(
+            {
+                'COMPONENT_SHORTARM_WRAP_TINT_WHITE',
+                'COMPONENT_SHORTARM_WRAP_TINT_BLACK',
+                'COMPONENT_SHORTARM_WRAP_TINT_RED',
+                'COMPONENT_SHORTARM_WRAP_TINT_BLUE',
+                'COMPONENT_SHORTARM_WRAP_TINT_GREEN',
+                'COMPONENT_SHORTARM_WRAP_TINT_ORANGE',
+                'COMPONENT_SHORTARM_WRAP_TINT_PINK',
+                'COMPONENT_SHORTARM_WRAP_TINT_PURPLE',
+                'COMPONENT_SHORTARM_WRAP_TINT_GREY',
+                'COMPONENT_SHORTARM_WRAP_TINT_BROWN',
+            },
+            seq('COMPONENT_SHORTARM_WRAP_TINT_A_', 1, 8),
+            seq('COMPONENT_SHORTARM_WRAP_TINT_B_', 1, 8),
+            seq('COMPONENT_SHORTARM_WRAP_TINT_C_', 1, 8),
+            seq('COMPONENT_SHORTARM_WRAP_TINT_D_', 1, 8),
+            seq('COMPONENT_SHORTARM_WRAP_TINT_E_', 1, 8)
+        ),
+    },
+
+    ['SHOTGUN'] = {
+        ['BARREL_ENGRAVING'] = seq('COMPONENT_LONGARM_BARREL_ENGRAVING_', 1, 4),
+        ['BARREL_ENGRAVING_MATERIAL'] = LONGARM_BARREL_ENGRAVING_MATERIAL,
+        ['BARREL_MATERIAL'] = LONGARM_BARREL_MATERIAL,
+        ['CYLINDER_ENGRAVING'] = seq('COMPONENT_LONGARM_CYLINDER_ENGRAVING_', 1, 4),
+        ['CYLINDER_ENGRAVING_MATERIAL'] = LONGARM_CYLINDER_ENGRAVING_MATERIAL,
+        ['CYLINDER_MATERIAL'] = LONGARM_CYLINDER_MATERIAL,
+        ['FRAME_ENGRAVING'] = seq('COMPONENT_LONGARM_FRAME_ENGRAVING_', 1, 4),
+        ['FRAME_ENGRAVING_MATERIAL'] = LONGARM_FRAME_ENGRAVING_MATERIAL,
+        ['FRAME_MATERIAL'] = LONGARM_FRAME_MATERIAL,
+        ['GRIPSTOCK_ENGRAVING'] = seq('COMPONENT_LONGARM_GRIPSTOCK_ENGRAVING_', 1, 6),
+        ['GRIPSTOCK_TINT'] = LONGARM_GRIPSTOCK_TINT,
+        ['GRIP_MATERIAL'] = { 'COMPONENT_LONGARM_GRIP_MATERIAL_BURLED' },
+        ['HAMMER_MATERIAL'] = LONGARM_HAMMER_MATERIAL,
+        ['SIGHT_MATERIAL'] = LONGARM_SIGHT_MATERIAL,
+        ['STRAP'] = {
+            'COMPONENT_REPEATER_STRAP01',
+            'COMPONENT_RIFLE_CS_STRAP01',
+            'COMPONENT_REPEATER_CLOTH_STRAP01',
+            'COMPONENT_LEFTSHOULDER_STRAP01',
+        },
+        ['STRAP_TINT'] = LONGARM_STRAP_TINT,
+        ['TRIGGER_MATERIAL'] = LONGARM_TRIGGER_MATERIAL,
+        ['WRAP_MATERIAL'] = { 'COMPONENT_LONGARM_WRAP_MATERIAL_LEATHER', 'COMPONENT_LONGARM_WRAP_MATERIAL_CLOTH' },
+        ['WRAP_TINT'] = LONGARM_WRAP_TINT,
+    },
+}
+
+--------------------
+-- SPECIFIC WEAPONS
+-- The first entry of a structural category (BARREL, GRIP, SIGHT, CLIP, TUBE, MAG, STOCK) is the factory part.
+--------------------
+Config.Specific = {
+    ['WEAPON_BOW_IMPROVED'] = {
+        ['BARREL_TINT'] = seq('COMPONENT_BOW_GRIPSTOCK_TINT_A_', 1, 8),
+        ['CYLINDER_TINT'] = seq('COMPONENT_BOW_FRAME_TINT_A_', 1, 8),
+        ['FRAME_VERTDATA'] = {
+            'COMPONENT_BOW_ROLE_ENGRAVING_IMPROVED_ALLIGATOR',
+            'COMPONENT_BOW_ROLE_ENGRAVING_IMPROVED_HORNED',
+            'COMPONENT_BOW_ROLE_ENGRAVING_IMPROVED_JAGUAR',
+            'COMPONENT_BOW_ROLE_ENGRAVING_IMPROVED_WOODEN_INLAY',
+        },
+        ['GRIP'] = {
+            'COMPONENT_BOW_IMPROVED_GRIP',
+            'COMPONENT_BOW_IMPROVED_GRIP_ALLIGATOR',
+            'COMPONENT_BOW_IMPROVED_GRIP_HORNED',
+            'COMPONENT_BOW_IMPROVED_GRIP_JAGUAR',
+            'COMPONENT_BOW_IMPROVED_GRIP_WOODEN_INLAY',
+        },
+        ['TRIGGER_TINT'] = seq('COMPONENT_BOW_TRIGGER_TINT_A_', 1, 8),
+    },
+
+    ['WEAPON_KIT_BINOCULARS'] = {
+        ['TORCH_MATCHSTICK'] = { 'COMPONENT_BINOCULARS_SCOPE01' },
+    },
+
+    ['WEAPON_MELEE_KNIFE'] = {
+        ['GRIP'] = { 'COMPONENT_MELEE_KNIFE02_GRIP', 'COMPONENT_MELEE_KNIFE13_GRIP' },
+    },
+
+    ['WEAPON_PISTOL_M1899'] = {
+        ['BARREL'] = { 'COMPONENT_PISTOL_M1899_BARREL_SHORT', 'COMPONENT_PISTOL_M1899_BARREL_LONG' },
+        ['CLIP'] = { 'COMPONENT_PISTOL_M1899_CLIP' },
+        ['GRIP'] = {
+            'COMPONENT_PISTOL_M1899_GRIP',
+            'COMPONENT_PISTOL_M1899_GRIP_IRONWOOD',
+            'COMPONENT_PISTOL_M1899_GRIP_PEARL',
+            'COMPONENT_PISTOL_M1899_GRIP_EBONY',
+        },
+        ['SIGHT'] = { 'COMPONENT_PISTOL_M1899_SIGHT_NARROW', 'COMPONENT_PISTOL_M1899_SIGHT_WIDE' },
+    },
+
+    ['WEAPON_PISTOL_MAUSER'] = {
+        ['BARREL'] = {
+            'COMPONENT_PISTOL_MAUSER_BARREL_SHORT',
+            'COMPONENT_PISTOL_MAUSER_BARREL_LONG',
+            'COMPONENT_PISTOL_MAUSER_BARREL_AZTEC',
+        },
+        ['CLIP'] = { 'COMPONENT_PISTOL_MAUSER_CLIP', 'COMPONENT_PISTOL_MAUSER_CLIP_EMPTY' },
+        ['FRAME_VERTDATA'] = { 'COMPONENT_SHORTARM_ROLE_ENGRAVING_MAUSER_AZTEC' },
+        ['GRIP'] = {
+            'COMPONENT_PISTOL_MAUSER_GRIP',
+            'COMPONENT_PISTOL_MAUSER_GRIP_PEARL',
+            'COMPONENT_PISTOL_MAUSER_GRIP_EBONY',
+            'COMPONENT_PISTOL_MAUSER_GRIP_IRONWOOD',
+            'COMPONENT_PISTOL_MAUSER_GRIP_BURLED',
+            'COMPONENT_PISTOL_MAUSER_GRIP_AZTEC',
+        },
+        ['SIGHT'] = { 'COMPONENT_PISTOL_MAUSER_SIGHT_NARROW', 'COMPONENT_PISTOL_MAUSER_SIGHT_WIDE' },
+    },
+
+    ['WEAPON_PISTOL_SEMIAUTO'] = {
+        ['BARREL'] = { 'COMPONENT_PISTOL_SEMIAUTO_BARREL_SHORT', 'COMPONENT_PISTOL_SEMIAUTO_BARREL_LONG' },
+        ['CLIP'] = { 'COMPONENT_PISTOL_SEMIAUTO_CLIP' },
+        ['GRIP'] = {
+            'COMPONENT_PISTOL_SEMIAUTO_GRIP',
+            'COMPONENT_PISTOL_SEMIAUTO_GRIP_PEARL',
+            'COMPONENT_PISTOL_SEMIAUTO_GRIP_IRONWOOD',
+            'COMPONENT_PISTOL_SEMIAUTO_GRIP_EBONY',
+            'COMPONENT_PISTOL_SEMIAUTO_GRIP_BURLED',
+        },
+        ['SIGHT'] = { 'COMPONENT_PISTOL_SEMIAUTO_SIGHT_NARROW', 'COMPONENT_PISTOL_SEMIAUTO_SIGHT_WIDE' },
+    },
+
+    ['WEAPON_PISTOL_VOLCANIC'] = {
+        ['BARREL'] = {
+            'COMPONENT_PISTOL_VOLCANIC_BARREL_SHORT',
+            'COMPONENT_PISTOL_VOLCANIC_BARREL_LONG',
+            'COMPONENT_PISTOL_VOLCANIC_BARREL_COLLECTOR',
+        },
+        ['FRAME_VERTDATA'] = { 'COMPONENT_SHORTARM_FRAME_ENGRAVING_VOLCANIC_COLLECTOR' },
+        ['GRIP'] = {
+            'COMPONENT_PISTOL_VOLCANIC_GRIP',
+            'COMPONENT_PISTOL_VOLCANIC_GRIP_PEARL',
+            'COMPONENT_PISTOL_VOLCANIC_GRIP_EBONY',
+            'COMPONENT_PISTOL_VOLCANIC_GRIP_IRONWOOD',
+            'COMPONENT_PISTOL_VOLCANIC_GRIP_COLLECTOR',
+            'COMPONENT_PISTOL_VOLCANIC_GRIP_BURLED',
+        },
+        ['SIGHT'] = {
+            'COMPONENT_PISTOL_VOLCANIC_SIGHT_NARROW',
+            'COMPONENT_PISTOL_VOLCANIC_SIGHT_WIDE',
+            'COMPONENT_PISTOL_VOLCANIC_SIGHT_COLLECTOR',
+        },
+    },
+
+    ['WEAPON_REPEATER_CARBINE'] = {
+        ['CLIP'] = { 'COMPONENT_REPEATER_CARBINE_CLIP' },
+        ['GRIP'] = {
+            'COMPONENT_REPEATER_CARBINE_GRIP',
+            'COMPONENT_REPEATER_CARBINE_GRIP_IRONWOOD',
+            'COMPONENT_REPEATER_CARBINE_GRIP_ENGRAVED',
+            'COMPONENT_REPEATER_CARBINE_GRIP_BURLED',
+        },
+        ['SIGHT'] = { 'COMPONENT_REPEATER_CARBINE_SIGHT_NARROW', 'COMPONENT_REPEATER_CARBINE_SIGHT_WIDE' },
+        ['TUBE'] = { 'COMPONENT_REPEATER_CARBINE_TUBE' },
+        ['WRAP'] = {
+            'COMPONENT_REPEATER_CARBINE_WRAP1',
+            'COMPONENT_REPEATER_CARBINE_WRAP2',
+            'COMPONENT_REPEATER_CARBINE_WRAP3',
+            'COMPONENT_REPEATER_CARBINE_WRAP4',
+            'COMPONENT_REPEATER_CARBINE_WRAP5',
+            'COMPONENT_REPEATER_CARBINE_WRAP6',
+        },
+        ['WRAP_TINT'] = REPEATER_WRAP_TINT,
+    },
+
+    ['WEAPON_REPEATER_EVANS'] = {
+        ['FRAME_ENGRAVING'] = { 'COMPONENT_LONGARM_ROLE_ENGRAVING_EVANS_WINTER' },
+        ['GRIP'] = {
+            'COMPONENT_REPEATER_EVANS_GRIP',
+            'COMPONENT_REPEATER_EVANS_GRIP_IRONWOOD',
+            'COMPONENT_REPEATER_EVANS_GRIP_ENGRAVED',
+            'COMPONENT_REPEATER_EVANS_GRIP_BURLED',
+            'COMPONENT_REPEATER_EVANS_GRIP_WINTER',
+        },
+        ['SIGHT'] = { 'COMPONENT_REPEATER_EVANS_SIGHT_NARROW', 'COMPONENT_REPEATER_EVANS_SIGHT_WIDE' },
+        ['WRAP'] = {
+            'COMPONENT_REPEATER_EVANS_WRAP',
+            'COMPONENT_REPEATER_EVANS_WRAP2',
+            'COMPONENT_REPEATER_EVANS_WRAP3',
+            'COMPONENT_REPEATER_EVANS_WRAP4',
+            'COMPONENT_REPEATER_EVANS_WRAP5',
+            'COMPONENT_REPEATER_EVANS_WRAP6',
+            'COMPONENT_REPEATER_EVANS_WRAP_WINTER',
+        },
+        ['WRAP_TINT'] = REPEATER_WRAP_TINT,
+    },
+
+    ['WEAPON_REPEATER_HENRY'] = {
+        ['GRIP'] = {
+            'COMPONENT_REPEATER_HENRY_GRIP',
+            'COMPONENT_REPEATER_HENRY_GRIP_IRONWOOD',
+            'COMPONENT_REPEATER_HENRY_GRIP_ENGRAVED',
+            'COMPONENT_REPEATER_HENRY_GRIP_BURLED',
+        },
+        ['SIGHT'] = { 'COMPONENT_REPEATER_HENRY_SIGHT_NARROW', 'COMPONENT_REPEATER_HENRY_SIGHT_WIDE' },
+        ['WRAP'] = {
+            'COMPONENT_REPEATER_HENRY_WRAP1',
+            'COMPONENT_REPEATER_HENRY_WRAP2',
+            'COMPONENT_REPEATER_HENRY_WRAP3',
+            'COMPONENT_REPEATER_HENRY_WRAP4',
+            'COMPONENT_REPEATER_HENRY_WRAP5',
+            'COMPONENT_REPEATER_HENRY_WRAP6',
+        },
+        ['WRAP_TINT'] = REPEATER_WRAP_TINT,
+    },
+
+    ['WEAPON_REPEATER_WINCHESTER'] = {
+        ['FRAME_VERTDATA'] = { 'COMPONENT_LONGARM_FRAME_ENGRAVING_WINCHESTER_COLLECTOR' },
+        ['GRIP'] = {
+            'COMPONENT_REPEATER_WINCHESTER_GRIP',
+            'COMPONENT_REPEATER_WINCHESTER_GRIP_IRONWOOD',
+            'COMPONENT_REPEATER_WINCHESTER_GRIP_ENGRAVED',
+            'COMPONENT_REPEATER_WINCHESTER_GRIP_COLLECTOR',
+            'COMPONENT_REPEATER_WINCHESTER_GRIP_BURLED',
+        },
+        ['SIGHT'] = { 'COMPONENT_REPEATER_WINCHESTER_SIGHT_NARROW', 'COMPONENT_REPEATER_WINCHESTER_SIGHT_WIDE' },
+        ['WRAP'] = {
+            'COMPONENT_REPEATER_WINCHESTER_WRAP1',
+            'COMPONENT_REPEATER_WINCHESTER_WRAP2',
+            'COMPONENT_REPEATER_WINCHESTER_WRAP3',
+            'COMPONENT_REPEATER_WINCHESTER_WRAP4',
+            'COMPONENT_REPEATER_WINCHESTER_WRAP5',
+            'COMPONENT_REPEATER_WINCHESTER_WRAP6',
+            'COMPONENT_REPEATER_WINCHESTER_WRAP_COLLECTOR',
+        },
+        ['WRAP_TINT'] = join(
+            {
+                'COMPONENT_LONGARM_WRAP_TINT_WHITE',
+                'COMPONENT_LONGARM_WRAP_TINT_BLACK',
+                'COMPONENT_LONGARM_WRAP_TINT_RED',
+                'COMPONENT_LONGARM_WRAP_TINT_BLUE',
+                'COMPONENT_LONGARM_WRAP_TINT_GREEN',
+                'COMPONENT_LONGARM_WRAP_TINT_ORANGE',
+                'COMPONENT_LONGARM_WRAP_TINT_PINK',
+                'COMPONENT_LONGARM_WRAP_TINT_PURPLE',
+                'COMPONENT_LONGARM_WRAP_TINT_GREY',
+                'COMPONENT_LONGARM_WRAP_TINT_BROWN',
+            },
+            seq('COMPONENT_LONGARM_WRAP_TINT_A_', 1, 8),
+            seq('COMPONENT_LONGARM_WRAP_TINT_B_', 1, 8),
+            seq('COMPONENT_LONGARM_WRAP_TINT_C_', 1, 8),
+            seq('COMPONENT_LONGARM_WRAP_TINT_D_', 1, 8),
+            seq('COMPONENT_LONGARM_WRAP_TINT_E_', 1, 8),
+            { 'COMPONENT_LONGARM_WRAP_TINT_POLKADOT_DEFAULT' },
+            seq('COMPONENT_LONGARM_WRAP_TINT_POLKADOT_', 1, 4),
+            {
+                'COMPONENT_LONGARM_WRAP_TINT_NATIVE_DEFAULT',
+                'COMPONENT_LONGARM_WRAP_TINT_NATIVE_1',
+                'COMPONENT_LONGARM_WRAP_TINT_NATIVE_2',
+                'COMPONENT_LONGARM_WRAP_TINT_NATIVE_3',
+                'COMPONENT_LONGARM_WRAP_TINT_TARTAN_DEFAULT',
+                'COMPONENT_LONGARM_WRAP_TINT_TARTAN_1',
+            }
+        ),
+    },
+
+    ['WEAPON_REVOLVER_CATTLEMAN'] = {
+        ['BARREL'] = {
+            'COMPONENT_REVOLVER_CATTLEMAN_BARREL_SHORT',
+            'COMPONENT_REVOLVER_CATTLEMAN_BARREL_LONG',
+            'COMPONENT_REVOLVER_CATTLEMAN_BARREL_LEGENDARY',
+        },
+        ['FRAME_VERTDATA'] = { 'COMPONENT_SHORTARM_ROLE_ENGRAVING_CATTLEMAN_LEGENDARY' },
+        ['GRIP'] = {
+            'COMPONENT_REVOLVER_CATTLEMAN_GRIP',
+            'COMPONENT_REVOLVER_CATTLEMAN_GRIP_PEARL',
+            'COMPONENT_REVOLVER_CATTLEMAN_GRIP_EBONY',
+            'COMPONENT_REVOLVER_CATTLEMAN_GRIP_IRONWOOD',
+            'COMPONENT_REVOLVER_CATTLEMAN_GRIP_GOOD_HONOR',
+            'COMPONENT_REVOLVER_CATTLEMAN_GRIP_BURLED',
+            'COMPONENT_REVOLVER_CATTLEMAN_GRIP_LEGENDARY',
+        },
+        ['SIGHT'] = { 'COMPONENT_REVOLVER_CATTLEMAN_SIGHT_NARROW', 'COMPONENT_REVOLVER_CATTLEMAN_SIGHT_WIDE' },
+    },
+
+    ['WEAPON_REVOLVER_DOUBLEACTION'] = {
+        ['BARREL'] = { 'COMPONENT_REVOLVER_DOUBLEACTION_BARREL_SHORT', 'COMPONENT_REVOLVER_DOUBLEACTION_BARREL_LONG' },
+        ['GRIP'] = {
+            'COMPONENT_REVOLVER_DOUBLEACTION_GRIP',
+            'COMPONENT_REVOLVER_DOUBLEACTION_GRIP_EBONY',
+            'COMPONENT_REVOLVER_DOUBLEACTION_GRIP_IRONWOOD',
+            'COMPONENT_REVOLVER_DOUBLEACTION_GRIP_PEARL',
+            'COMPONENT_REVOLVER_DOUBLEACTION_GRIP_BAD_HONOR',
+            'COMPONENT_REVOLVER_DOUBLEACTION_GRIP_BURLED',
+        },
+        ['SIGHT'] = { 'COMPONENT_REVOLVER_DOUBLEACTION_SIGHT_WIDE', 'COMPONENT_REVOLVER_DOUBLEACTION_SIGHT_NARROW' },
+    },
+
+    ['WEAPON_REVOLVER_DOUBLEACTION_EXOTIC'] = {
+        ['GRIP'] = { 'COMPONENT_REVOLVER_DOUBLEACTION_GRIP_EXOTIC' },
+    },
+
+    ['WEAPON_REVOLVER_LEMAT'] = {
+        ['BARREL'] = { 'COMPONENT_REVOLVER_LEMAT_BARREL_SHORT', 'COMPONENT_REVOLVER_LEMAT_BARREL_LONG' },
+        ['GRIP'] = {
+            'COMPONENT_REVOLVER_LEMAT_GRIP',
+            'COMPONENT_REVOLVER_LEMAT_GRIP_PEARL',
+            'COMPONENT_REVOLVER_LEMAT_GRIP_EBONY',
+            'COMPONENT_REVOLVER_LEMAT_GRIP_IRONWOOD',
+        },
+        ['SIGHT'] = { 'COMPONENT_REVOLVER_LEMAT_SIGHT_NARROW', 'COMPONENT_REVOLVER_LEMAT_SIGHT_WIDE' },
+    },
+
+    ['WEAPON_REVOLVER_NAVY'] = {
+        ['BARREL'] = {
+            'COMPONENT_REVOLVER_NAVY_BARREL_SHORT',
+            'COMPONENT_REVOLVER_NAVY_BARREL_LONG',
+            'COMPONENT_REVOLVER_NAVY_BARREL_CROSSOVER',
+        },
+        ['GRIP'] = {
+            'COMPONENT_REVOLVER_NAVY_GRIP',
+            'COMPONENT_REVOLVER_NAVY_GRIP_IRONWOOD',
+            'COMPONENT_REVOLVER_NAVY_GRIP_PEARL',
+            'COMPONENT_REVOLVER_NAVY_GRIP_EBONY',
+            'COMPONENT_REVOLVER_NAVY_GRIP_CROSSOVER',
+        },
+        ['SIGHT'] = {
+            'COMPONENT_REVOLVER_NAVY_SIGHT_NARROW',
+            'COMPONENT_REVOLVER_NAVY_SIGHT_WIDE',
+            'COMPONENT_REVOLVER_NAVY_SIGHT_CROSSOVER',
+        },
+    },
+
+    ['WEAPON_REVOLVER_SCHOFIELD'] = {
+        ['BARREL'] = {
+            'COMPONENT_REVOLVER_SCHOFIELD_BARREL_SHORT',
+            'COMPONENT_REVOLVER_SCHOFIELD_BARREL_LONG',
+            'COMPONENT_REVOLVER_SCHOFIELD_BARREL_BOUNTY',
+        },
+        ['FRAME_VERTDATA'] = { 'COMPONENT_SHORTARM_FRAME_ENGRAVING_SCHOFIELD_BOUNTY' },
+        ['GRIP'] = {
+            'COMPONENT_REVOLVER_SCHOFIELD_GRIP',
+            'COMPONENT_REVOLVER_SCHOFIELD_GRIP_PEARL',
+            'COMPONENT_REVOLVER_SCHOFIELD_GRIP_IRONWOOD',
+            'COMPONENT_REVOLVER_SCHOFIELD_GRIP_EBONY',
+            'COMPONENT_REVOLVER_SCHOFIELD_GRIP_BOUNTY',
+            'COMPONENT_REVOLVER_SCHOFIELD_GRIP_BURLED',
+        },
+        ['SIGHT'] = {
+            'COMPONENT_REVOLVER_SCHOFIELD_SIGHT_NARROW',
+            'COMPONENT_REVOLVER_SCHOFIELD_SIGHT_WIDE',
+            'COMPONENT_REVOLVER_SCHOFIELD_SIGHT_BOUNTY',
+        },
+    },
+
+    ['WEAPON_RIFLE_BOLTACTION'] = {
+        ['FRAME_VERTDATA'] = { 'COMPONENT_LONGARM_FRAME_ENGRAVING_BOLTACTION_BOUNTY' },
+        ['GRIP'] = {
+            'COMPONENT_RIFLE_BOLTACTION_GRIP',
+            'COMPONENT_RIFLE_BOLTACTION_GRIP_IRONWOOD',
+            'COMPONENT_RIFLE_BOLTACTION_GRIP_ENGRAVED',
+            'COMPONENT_RIFLE_BOLTACTION_GRIP_BOUNTY',
+            'COMPONENT_RIFLE_BOLTACTION_GRIP_BURLED',
+        },
+        ['SCOPE'] = { 'COMPONENT_RIFLE_SCOPE02', 'COMPONENT_RIFLE_SCOPE03' },
+        ['SIGHT'] = { 'COMPONENT_RIFLE_BOLTACTION_SIGHT_WIDE', 'COMPONENT_RIFLE_BOLTACTION_SIGHT_NARROW' },
+        ['WRAP'] = {
+            'COMPONENT_RIFLE_BOLTACTION_WRAP',
+            'COMPONENT_RIFLE_BOLTACTION_WRAP2',
+            'COMPONENT_RIFLE_BOLTACTION_WRAP3',
+            'COMPONENT_RIFLE_BOLTACTION_WRAP4',
+            'COMPONENT_RIFLE_BOLTACTION_WRAP5',
+            'COMPONENT_RIFLE_BOLTACTION_WRAP6',
+        },
+    },
+
+    ['WEAPON_RIFLE_ELEPHANT'] = {
+        ['BARREL'] = { 'COMPONENT_RIFLE_ELEPHANT_BARREL_SHORT', 'COMPONENT_RIFLE_ELEPHANT_BARREL_LONG' },
+        ['GRIP'] = {
+            'COMPONENT_RIFLE_ELEPHANT_GRIP',
+            'COMPONENT_RIFLE_ELEPHANT_GRIP_IRONWOOD',
+            'COMPONENT_RIFLE_ELEPHANT_GRIP_ENGRAVED',
+            'COMPONENT_RIFLE_ELEPHANT_GRIP_BURLED',
+        },
+        ['MAG'] = {
+            'COMPONENT_RIFLE_ELEPHANT_MAG',
+            'COMPONENT_RIFLE_ELEPHANT_MAG_IRONWOOD',
+            'COMPONENT_RIFLE_ELEPHANT_MAG_ENGRAVED',
+            'COMPONENT_RIFLE_ELEPHANT_MAG_BURLED',
+        },
+        ['SCOPE'] = { 'COMPONENT_RIFLE_SCOPE02', 'COMPONENT_RIFLE_SCOPE03' },
+        ['SIGHT'] = { 'COMPONENT_RIFLE_ELEPHANT_SIGHT_NARROW', 'COMPONENT_RIFLE_ELEPHANT_SIGHT_WIDE' },
+        ['WRAP'] = { 'COMPONENT_RIFLE_ELEPHANT_WRAP1', 'COMPONENT_RIFLE_ELEPHANT_WRAP2' },
+    },
+
+    ['WEAPON_RIFLE_SPRINGFIELD'] = {
+        ['GRIP'] = {
+            'COMPONENT_RIFLE_SPRINGFIELD_GRIP',
+            'COMPONENT_RIFLE_SPRINGFIELD_GRIP_IRONWOOD',
+            'COMPONENT_RIFLE_SPRINGFIELD_GRIP_ENGRAVED',
+            'COMPONENT_RIFLE_SPRINGFIELD_GRIP_BURLED',
+        },
+        ['SCOPE'] = { 'COMPONENT_RIFLE_SCOPE02', 'COMPONENT_RIFLE_SCOPE03' },
+        ['SIGHT'] = { 'COMPONENT_RIFLE_SPRINGFIELD_SIGHT_NARROW', 'COMPONENT_RIFLE_SPRINGFIELD_SIGHT_WIDE' },
+        ['WRAP'] = {
+            'COMPONENT_RIFLE_SPRINGFIELD_WRAP1',
+            'COMPONENT_RIFLE_SPRINGFIELD_WRAP2',
+            'COMPONENT_RIFLE_SPRINGFIELD_WRAP3',
+            'COMPONENT_RIFLE_SPRINGFIELD_WRAP4',
+            'COMPONENT_RIFLE_SPRINGFIELD_WRAP5',
+            'COMPONENT_RIFLE_SPRINGFIELD_WRAP6',
+        },
+    },
+
+    ['WEAPON_RIFLE_VARMINT'] = {
+        ['CLIP'] = {
+            'COMPONENT_RIFLE_VARMINT_CLIP',
+            'COMPONENT_RIFLE_VARMINT_CLIP_ENGRAVED',
+            'COMPONENT_RIFLE_VARMINT_CLIP_IRONWOOD',
+            'COMPONENT_RIFLE_VARMINT_CLIP_NATURALIST',
+            'COMPONENT_RIFLE_VARMINT_CLIP_BURLED',
+        },
+        ['FRAME_VERTDATA'] = { 'COMPONENT_LONGARM_ROLE_ENGRAVING_VARMINT_NATURALIST' },
+        ['GRIP'] = {
+            'COMPONENT_RIFLE_VARMINT_GRIP',
+            'COMPONENT_RIFLE_VARMINT_GRIP_ENGRAVED',
+            'COMPONENT_RIFLE_VARMINT_GRIP_IRONWOOD',
+            'COMPONENT_RIFLE_VARMINT_GRIP_NATURALIST',
+            'COMPONENT_RIFLE_VARMINT_GRIP_BURLED',
+        },
+        ['SCOPE'] = { 'COMPONENT_RIFLE_SCOPE02', 'COMPONENT_RIFLE_SCOPE03' },
+        ['SIGHT'] = {
+            'COMPONENT_REPEATER_PUMPACTION_SIGHT_NARROW',
+            'COMPONENT_REPEATER_PUMPACTION_SIGHT_WIDE',
+            'COMPONENT_RIFLE_VARMINT_SIGHT_NATURALIST',
+        },
+        ['WRAP'] = {
+            'COMPONENT_RIFLE_VARMINT_WRAP1',
+            'COMPONENT_RIFLE_VARMINT_WRAP2',
+            'COMPONENT_RIFLE_VARMINT_WRAP3',
+            'COMPONENT_RIFLE_VARMINT_WRAP4',
+            'COMPONENT_RIFLE_VARMINT_WRAP5',
+            'COMPONENT_RIFLE_VARMINT_WRAP6',
+        },
+    },
+
+    ['WEAPON_SHOTGUN_DOUBLEBARREL'] = {
+        ['BARREL'] = {
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_BARREL_SHORT',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_BARREL_LONG',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_BARREL_KRAMPUS',
+        },
+        ['FRAME_VERTDATA'] = { 'COMPONENT_LONGARM_ROLE_ENGRAVING_DOUBLEBARREL_KRAMPUS' },
+        ['GRIP'] = {
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_GRIP',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_GRIP_EXOTIC',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_GRIP_IRONWOOD',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_GRIP_ENGRAVED',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_GRIP_KRAMPUS',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_GRIP_BURLED',
+        },
+        ['MAG'] = {
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_MAG',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_MAG_IRONWOOD',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_MAG_ENGRAVED',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_MAG_EXOTIC',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_MAG_KRAMPUS',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_MAG_BURLED',
+        },
+        ['SIGHT'] = { 'COMPONENT_SHOTGUN_DOUBLEBARREL_SIGHT_NARROW', 'COMPONENT_SHOTGUN_DOUBLEBARREL_SIGHT_WIDE' },
+        ['WRAP'] = {
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_WRAP1',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_WRAP2',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_WRAP3',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_WRAP4',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_WRAP5',
+            'COMPONENT_SHOTGUN_DOUBLEBARREL_WRAP6',
+        },
+    },
+
+    ['WEAPON_SHOTGUN_PUMP'] = {
+        ['BARREL'] = {
+            'COMPONENT_SHOTGUN_PUMP_BARREL_SHORT',
+            'COMPONENT_SHOTGUN_PUMP_BARREL_LONG',
+            'COMPONENT_SHOTGUN_PUMP_BARREL_HALLOWEEN',
+        },
+        ['CLIP'] = {
+            'COMPONENT_SHOTGUN_PUMP_CLIP',
+            'COMPONENT_SHOTGUN_PUMP_CLIP_IRONWOOD',
+            'COMPONENT_SHOTGUN_PUMP_CLIP_ENGRAVED',
+            'COMPONENT_SHOTGUN_PUMP_CLIP_TRADER',
+            'COMPONENT_SHOTGUN_PUMP_CLIP_BURLED',
+            'COMPONENT_SHOTGUN_PUMP_CLIP_HALLOWEEN',
+        },
+        ['FRAME_VERTDATA'] = {
+            'COMPONENT_SHOTGUN_FRAME_ENGRAVING_PUMP_TRADER',
+            'COMPONENT_LONGARM_ROLE_ENGRAVING_PUMP_HALLOWEEN',
+        },
+        ['GRIP'] = {
+            'COMPONENT_SHOTGUN_PUMP_GRIP',
+            'COMPONENT_SHOTGUN_PUMP_GRIP_IRONWOOD',
+            'COMPONENT_SHOTGUN_PUMP_GRIP_ENGRAVED',
+            'COMPONENT_SHOTGUN_PUMP_GRIP_TRADER',
+            'COMPONENT_SHOTGUN_PUMP_GRIP_BURLED',
+            'COMPONENT_SHOTGUN_PUMP_GRIP_HALLOWEEN',
+        },
+        ['SIGHT'] = { 'COMPONENT_SHOTGUN_PUMP_SIGHT_NARROW', 'COMPONENT_SHOTGUN_PUMP_SIGHT_WIDE' },
+        ['WRAP'] = {
+            'COMPONENT_SHOTGUN_PUMP_WRAP1',
+            'COMPONENT_SHOTGUN_PUMP_WRAP2',
+            'COMPONENT_SHOTGUN_PUMP_WRAP3',
+            'COMPONENT_SHOTGUN_PUMP_WRAP4',
+            'COMPONENT_SHOTGUN_PUMP_WRAP5',
+            'COMPONENT_SHOTGUN_PUMP_WRAP6',
+        },
+    },
+
+    ['WEAPON_SHOTGUN_REPEATING'] = {
+        ['BARREL'] = { 'COMPONENT_SHOTGUN_REPEATING_BARREL_SHORT', 'COMPONENT_SHOTGUN_REPEATING_BARREL_LONG' },
+        ['GRIP'] = {
+            'COMPONENT_SHOTGUN_REPEATING01_GRIP',
+            'COMPONENT_SHOTGUN_REPEATING01_GRIP_IRONWOOD',
+            'COMPONENT_SHOTGUN_REPEATING01_GRIP_ENGRAVED',
+            'COMPONENT_SHOTGUN_REPEATING_GRIP_BURLED',
+        },
+        ['SIGHT'] = { 'COMPONENT_SHOTGUN_REPEATING_SIGHT_NARROW', 'COMPONENT_SHOTGUN_REPEATING_SIGHT_WIDE' },
+        ['WRAP'] = {
+            'COMPONENT_SHOTGUN_REPEATING01_WRAP1',
+            'COMPONENT_SHOTGUN_REPEATING01_WRAP2',
+            'COMPONENT_SHOTGUN_REPEATING_WRAP3',
+            'COMPONENT_SHOTGUN_REPEATING_WRAP4',
+            'COMPONENT_SHOTGUN_REPEATING_WRAP5',
+            'COMPONENT_SHOTGUN_REPEATING_WRAP6',
+        },
+    },
+
+    ['WEAPON_SHOTGUN_SAWEDOFF'] = {
+        ['FRAME_VERTDATA'] = { 'COMPONENT_LONGARM_ROLE_ENGRAVING_SAWEDOFF_MOONSHINER' },
+        ['GRIP'] = {
+            'COMPONENT_SHOTGUN_SAWEDOFF_GRIP',
+            'COMPONENT_SHOTGUN_SAWEDOFF_GRIP_IRONWOOD',
+            'COMPONENT_SHOTGUN_SAWEDOFF_GRIP_EBONY',
+            'COMPONENT_SHOTGUN_SAWEDOFF_GRIP_MOONSHINER',
+            'COMPONENT_SHOTGUN_SAWEDOFF_GRIP_BURLED',
+        },
+        ['SIGHT'] = {
+            'COMPONENT_SHOTGUN_SAWED_SIGHT_NARROW',
+            'COMPONENT_SHOTGUN_SAWED_SIGHT_WIDE',
+            'COMPONENT_SHOTGUN_SAWED_SIGHT_MOONSHINER',
+        },
+        ['STOCK'] = {
+            'COMPONENT_SHOTGUN_SAWEDOFF_STOCK',
+            'COMPONENT_SHOTGUN_SAWEDOFF_STOCK_IRONWOOD',
+            'COMPONENT_SHOTGUN_SAWEDOFF_STOCK_EBONY',
+            'COMPONENT_SHOTGUN_SAWEDOFF_STOCK_MOONSHINER',
+            'COMPONENT_SHOTGUN_SAWEDOFF_STOCK_BURLED',
+        },
+        ['WRAP'] = {
+            'COMPONENT_SHOTGUN_SAWEDOFF_WRAP1',
+            'COMPONENT_SHOTGUN_SAWEDOFF_WRAP2',
+            'COMPONENT_SHOTGUN_SAWEDOFF_WRAP3',
+            'COMPONENT_SHOTGUN_SAWEDOFF_WRAP4',
+            'COMPONENT_SHOTGUN_SAWEDOFF_WRAP5',
+        },
+    },
+
+    ['WEAPON_SHOTGUN_SEMIAUTO'] = {
+        ['BARREL'] = { 'COMPONENT_SHOTGUN_SEMIAUTO_BARREL_SHORT', 'COMPONENT_SHOTGUN_SEMIAUTO_BARREL_LONG' },
+        ['GRIP'] = {
+            'COMPONENT_SHOTGUN_SEMIAUTO_GRIP',
+            'COMPONENT_SHOTGUN_SEMIAUTO_GRIP_IRONWOOD',
+            'COMPONENT_SHOTGUN_SEMIAUTO_GRIP_ENGRAVED',
+            'COMPONENT_SHOTGUN_SEMIAUTO_GRIP_BURLED',
+        },
+        ['SIGHT'] = { 'COMPONENT_SHOTGUN_SEMIAUTO_SIGHT_NARROW', 'COMPONENT_SHOTGUN_SEMIAUTO_SIGHT_WIDE' },
+        ['WRAP'] = {
+            'COMPONENT_SHOTGUN_SEMIAUTO_WRAP1',
+            'COMPONENT_SHOTGUN_SEMIAUTO_WRAP2',
+            'COMPONENT_SHOTGUN_SEMIAUTO_WRAP3',
+            'COMPONENT_SHOTGUN_SEMIAUTO_WRAP4',
+            'COMPONENT_SHOTGUN_SEMIAUTO_WRAP5',
+            'COMPONENT_SHOTGUN_SEMIAUTO_WRAP6',
+        },
+    },
+
+    ['WEAPON_SNIPERRIFLE_CARCANO'] = {
+        ['CLIP'] = { 'COMPONENT_RIFLE_CARCANO_CLIP', 'COMPONENT_RIFLE_CARCANO_CLIP_EMPTY' },
+        ['GRIP'] = {
+            'COMPONENT_RIFLE_CARCANO_GRIP',
+            'COMPONENT_RIFLE_CARCANO_GRIP_ENGRAVED',
+            'COMPONENT_RIFLE_CARCANO_GRIP_IRONWOOD',
+            'COMPONENT_RIFLE_CARCANO_GRIP_BURLED',
+        },
+        ['SCOPE'] = { 'COMPONENT_RIFLE_SCOPE02', 'COMPONENT_RIFLE_SCOPE03' },
+        ['SIGHT'] = { 'COMPONENT_RIFLE_CARCANO_SIGHT_NARROW', 'COMPONENT_RIFLE_CARCANO_SIGHT_WIDE' },
+        ['WRAP'] = {
+            'COMPONENT_RIFLE_CARCANO_WRAP1',
+            'COMPONENT_RIFLE_CARCANO_WRAP2',
+            'COMPONENT_RIFLE_CARCANO_WRAP3',
+            'COMPONENT_RIFLE_CARCANO_WRAP4',
+            'COMPONENT_RIFLE_CARCANO_WRAP5',
+            'COMPONENT_RIFLE_CARCANO_WRAP6',
+        },
+    },
+
+    ['WEAPON_SNIPERRIFLE_ROLLINGBLOCK'] = {
+        ['FRAME_VERTDATA'] = { 'COMPONENT_LONGARM_ROLE_ENGRAVING_ROLLINGBLOCK_REAPER' },
+        ['GRIP'] = {
+            'COMPONENT_SNIPERRIFLE_ROLLINGBLOCK_GRIP',
+            'COMPONENT_SNIPERRIFLE_ROLLINGBLOCK_GRIP_EXOTIC',
+            'COMPONENT_SNIPERRIFLE_ROLLINGBLOCK_GRIP_IRONWOOD',
+            'COMPONENT_SNIPERRIFLE_ROLLINGBLOCK_GRIP_ENGRAVED',
+            'COMPONENT_SNIPERRIFLE_ROLLINGBLOCK_GRIP_REAPER',
+            'COMPONENT_SNIPERRIFLE_ROLLINGBLOCK_GRIP_BURLED',
+        },
+        ['SCOPE'] = { 'COMPONENT_RIFLE_SCOPE02', 'COMPONENT_RIFLE_SCOPE03' },
+        ['SIGHT'] = { 'COMPONENT_RIFLE_ROLLINGBLOCK_SIGHT_NARROW', 'COMPONENT_RIFLE_ROLLINGBLOCK_SIGHT_WIDE' },
+        ['WRAP'] = {
+            'COMPONENT_RIFLE_ROLLINGBLOCK_WRAP1',
+            'COMPONENT_RIFLE_ROLLINGBLOCK_WRAP2',
+            'COMPONENT_RIFLE_ROLLINGBLOCK_WRAP3',
+            'COMPONENT_RIFLE_ROLLINGBLOCK_WRAP4',
+            'COMPONENT_RIFLE_ROLLINGBLOCK_WRAP5',
+            'COMPONENT_RIFLE_ROLLINGBLOCK_WRAP6',
+        },
+    },
+}
+
+-- Discord logging is configured server-side only in server/config.lua (keeps webhook URLs private)

@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wild West Store</title>
+
+    <!-- Roboto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="manage.css">
+    <link rel="stylesheet" href="admin-ext.css">
+    <link rel="stylesheet" href="buy-confirm.css">
+</head>
+<body>
+    <!-- Main Shop Root : fullscreen, toggles via .hidden -->
+    <div id="shop-container" class="hidden">
+        <div class="shop-panel">
+
+            <!-- Header -->
+            <div class="shop-header">
+                <button class="circle-btn" data-close-shop title="Back" data-i18n-title="ui_btn_back">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="header-content">
+                    <h1 class="shop-name" id="shop-name" data-i18n="ui_shop_default">Store</h1>
+                    <p class="shop-subtitle" id="shop-subtitle" data-i18n="ui_sub_default">Frontier Trading Post</p>
+                </div>
+                <button class="circle-btn" data-close-shop title="Close" data-i18n-title="ui_btn_close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="section-divider"><span>&#9670;</span></div>
+
+            <!-- Player Money Display (cash only) -->
+            <div class="money-bar">
+                <div class="money-item cash">
+                    <span class="icon-badge"><i class="fa-solid fa-dollar-sign"></i></span>
+                    <span class="money-label" data-i18n="ui_cash">Cash</span>
+                    <span class="money-value" id="player-cash">$0.00</span>
+                </div>
+                <div class="money-divider"></div>
+                <div class="money-item mode">
+                    <span class="icon-badge"><i class="fa-solid fa-scroll"></i></span>
+                    <span class="money-label" data-i18n="ui_mode">Mode</span>
+                    <span class="money-value small" id="mode-display" data-i18n="ui_mode_both">Buy &amp; Sell</span>
+                </div>
+            </div>
+
+            <!-- Buy / Sell Tabs -->
+            <div class="mode-tabs" id="mode-tabs">
+                <button class="sort-btn mode-tab active" data-mode="buy" id="buy-tab">
+                    <i class="fa-solid fa-cart-shopping"></i> <span data-i18n="ui_purchase_tab">Purchase</span>
+                </button>
+                <button class="sort-btn mode-tab" data-mode="sell" id="sell-tab">
+                    <i class="fa-solid fa-hand-holding-dollar"></i> <span data-i18n="ui_sell_tab">Sell</span>
+                </button>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Search items..." data-i18n-ph="ui_search_ph" autocomplete="off">
+                </div>
+                <div class="sort-options">
+                    <button class="sort-btn active" data-sort="name">
+                        <i class="fa-solid fa-font"></i> <span data-i18n="ui_sort_name">Name</span>
+                    </button>
+                    <button class="sort-btn" data-sort="price-low">
+                        <i class="fa-solid fa-arrow-down-short-wide"></i> <span data-i18n="ui_sort_low">Price &#8593;</span>
+                    </button>
+                    <button class="sort-btn" data-sort="price-high">
+                        <i class="fa-solid fa-arrow-up-wide-short"></i> <span data-i18n="ui_sort_high">Price &#8595;</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category filter (built from each item's category) -->
+            <div class="category-bar hidden" id="category-bar"></div>
+
+            <!-- Main Content Area -->
+            <div class="shop-content">
+
+                <!-- Items Grid (buy mode) -->
+                <div class="items-section" id="buy-section">
+                    <div class="items-grid" id="items-grid">
+                        <!-- Items will be populated here -->
+                    </div>
+
+                    <div class="no-items hidden" id="no-items">
+                        <i class="fa-solid fa-box-open"></i>
+                        <p data-i18n="ui_no_items">No items available</p>
+                    </div>
+                </div>
+
+                <!-- Sell List (sell mode) -->
+                <div class="items-section hidden" id="sell-section">
+                    <div class="sell-list" id="sell-list">
+                        <!-- Sellable player items will be populated here -->
+                    </div>
+
+                    <div class="no-items hidden" id="no-sell-items">
+                        <i class="fa-solid fa-basket-shopping"></i>
+                        <p data-i18n="ui_no_sell">Nothing to sell, partner</p>
+                    </div>
+                </div>
+
+                <!-- Cart Section (buy mode only) -->
+                <div class="cart-section" id="cart-section">
+                    <div class="cart-header">
+                        <span class="icon-badge"><i class="fa-solid fa-shopping-basket"></i></span>
+                        <h3 data-i18n="ui_your_cart">YOUR CART</h3>
+                        <span class="cart-count" id="cart-count">0</span>
+                    </div>
+
+                    <div class="cart-items" id="cart-items">
+                        <!-- Cart items will be listed here -->
+                    </div>
+
+                    <div class="cart-empty" id="cart-empty">
+                        <i class="fa-solid fa-basket-shopping"></i>
+                        <p data-i18n="ui_cart_empty">Your cart is empty</p>
+                    </div>
+
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span data-i18n="ui_subtotal">Subtotal</span>
+                            <span id="cart-subtotal">$0.00</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span data-i18n="ui_total">TOTAL</span>
+                            <span id="cart-total">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="cart-actions">
+                        <button class="wood-btn muted" id="btn-clear">
+                            <i class="fa-solid fa-trash"></i>
+                            <span data-i18n="ui_clear">CLEAR</span>
+                        </button>
+                        <button class="wood-btn" id="btn-purchase">
+                            <i class="fa-solid fa-coins"></i>
+                            <span data-i18n="ui_purchase">PURCHASE</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="shop-footer">
+                <div class="footer-info">
+                    <i class="fa-solid fa-info-circle"></i>
+                    <span id="footer-hint" data-i18n="ui_hint_buy">Click items to add to cart &bull; Right-click to remove</span>
+                </div>
+                <button class="wood-btn muted" id="close-btn">
+                    <span data-i18n="ui_close_shop">CLOSE STORE</span>
+                    <i class="fa-solid fa-door-open"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Item Detail Modal (buy: add to cart / sell: confirm sale) -->
+    <div id="item-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="item-icon-large" id="modal-icon">
+                    <i class="fa-solid fa-box"></i>
+                </div>
+                <div class="modal-title-section">
+                    <h2 id="modal-item-name" data-i18n="ui_item_name_ph">Item Name</h2>
+                    <span class="modal-item-type" id="modal-item-type" data-i18n="ui_for_sale">General Item</span>
+                </div>
+                <button class="circle-btn" id="modal-close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="ink-divider"></div>
+
+            <div class="modal-body">
+                <div class="item-details">
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <i class="fa-solid fa-tag"></i>
+                            <span class="detail-label" id="modal-price-label" data-i18n="ui_price_each">Price</span>
+                            <span class="detail-value price" id="modal-price">$0.00</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span class="detail-label" id="modal-stock-label" data-i18n="ui_in_stock">In Stock</span>
+                            <span class="detail-value" id="modal-stock">50</span>
+                        </div>
+                    </div>
+                    <div class="stat-track stock-track">
+                        <div class="stat-fill" id="modal-stock-fill"></div>
+                    </div>
+                    <p class="modal-note hidden" id="modal-fee-note"></p>
+                </div>
+
+                <div class="quantity-section">
+                    <h4 data-i18n="ui_select_qty">Select Quantity</h4>
+                    <div class="quantity-controls">
+                        <button class="circle-btn qty-btn minus" id="qty-minus">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <input type="number" class="qty-input" id="qty-input" value="1" min="1">
+                        <button class="circle-btn qty-btn plus" id="qty-plus">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="quick-qty">
+                        <button class="quick-btn" data-qty="1">1</button>
+                        <button class="quick-btn" data-qty="5">5</button>
+                        <button class="quick-btn" data-qty="10">10</button>
+                        <button class="quick-btn" data-qty="25">25</button>
+                        <button class="quick-btn" data-qty="max" data-i18n="ui_max">MAX</button>
+                    </div>
+                </div>
+
+                <div class="total-section">
+                    <span class="total-label" id="modal-total-label" data-i18n="ui_total_cost">Total Cost</span>
+                    <span class="total-value" id="modal-total">$0.00</span>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="wood-btn muted" id="modal-cancel">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span data-i18n="ui_back">BACK</span>
+                </button>
+                <button class="wood-btn" id="modal-add">
+                    <i class="fa-solid fa-cart-plus"></i>
+                    <span id="modal-add-label" data-i18n="ui_add_to_cart">ADD TO CART</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Success Overlay -->
+    <div id="success-overlay" class="success-overlay hidden">
+        <div class="success-content">
+            <h2 id="success-title" data-i18n="ui_purchase_done">PURCHASE COMPLETE</h2>
+            <div class="ink-divider"></div>
+            <div class="success-icon">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <p id="success-message" data-i18n="ui_purchase_thanks">Thank you for your purchase</p>
+            <div class="success-decoration">&#9670; &mdash;&mdash;&mdash; &#9670; &mdash;&mdash;&mdash; &#9670;</div>
+        </div>
+    </div>
+
+    <!-- ============ ADMIN PANEL (/storeadmin) ============ -->
+    <div id="admin-container" class="hidden">
+        <div class="adm-panel">
+            <div class="shop-header adm-header">
+                <button class="circle-btn" id="adm-back" data-i18n-title="ui_btn_back" title="Back"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="header-content">
+                    <h1 class="shop-name adm-title" id="adm-title" data-i18n="ui_adm_title">Store Manager</h1>
+                    <p class="shop-subtitle" id="adm-subtitle" data-i18n="ui_adm_subtitle">NPCs • Stores • Blips</p>
+                </div>
+                <button class="circle-btn" id="adm-close" data-i18n-title="ui_btn_close" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="section-divider"><span>&#9670;</span></div>
+
+            <div class="mode-tabs adm-tabs" id="adm-tabs">
+                <button class="sort-btn mode-tab active" id="adm-tab-overview"><i class="fa-solid fa-gauge-high"></i> <span data-i18n="ui_adm_tab_overview">Overview</span></button>
+                <button class="sort-btn mode-tab" id="adm-tab-npcs"><i class="fa-solid fa-users"></i> <span data-i18n="ui_adm_tab_npcs">Stores</span> <span class="qty-pill" id="adm-npc-count">0</span></button>
+                <button class="sort-btn mode-tab" id="adm-tab-blips"><i class="fa-solid fa-map-location-dot"></i> <span data-i18n="ui_adm_tab_blips">Blips</span> <span class="qty-pill" id="adm-blip-count">0</span></button>
+                <button class="sort-btn mode-tab" id="adm-tab-presets"><i class="fa-solid fa-list-check"></i> <span data-i18n="ui_adm_tab_presets">Presets</span> <span class="qty-pill" id="adm-preset-count">0</span></button>
+                <button class="sort-btn mode-tab" id="adm-tab-settings"><i class="fa-solid fa-sliders"></i> <span data-i18n="ui_adm_tab_settings">Settings</span></button>
+                <button class="sort-btn mode-tab" id="adm-tab-audit"><i class="fa-solid fa-clipboard-list"></i> <span data-i18n="ui_adm_tab_audit">Audit</span></button>
+            </div>
+
+            <!-- LIST VIEW -->
+            <div class="adm-view" id="adm-list-view">
+                <div class="adm-toolbar">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="adm-search" data-i18n-ph="ui_adm_search" placeholder="Search..." autocomplete="off">
+                    </div>
+                    <div class="adm-type-filter" id="adm-type-filter-wrap">
+                        <select id="adm-type-filter"></select>
+                    </div>
+                </div>
+                <div class="adm-scroll" id="adm-list"></div>
+                <div class="no-items hidden" id="adm-list-empty">
+                    <i class="fa-solid fa-box-open"></i>
+                    <p id="adm-list-empty-text"></p>
+                </div>
+                <div class="adm-footer">
+                    <button class="wood-btn" id="adm-new"><i class="fa-solid fa-plus"></i> <span id="adm-new-label" data-i18n="ui_adm_new_npc">New Store</span></button>
+                </div>
+            </div>
+
+            <!-- NPC EDITOR -->
+            <div class="adm-view hidden" id="adm-npc-view">
+                <div class="adm-scroll adm-form">
+                    <div class="adm-section-title"><i class="fa-solid fa-user"></i> <span data-i18n="ui_adm_sec_npc">NPC</span></div>
+                    <div class="adm-field">
+                        <span data-i18n="ui_adm_run_by">Run By</span>
+                        <div class="adm-kind-tabs">
+                            <button type="button" class="sort-btn mode-tab active" id="npc-kind-npc"><i class="fa-solid fa-user"></i> <span data-i18n="ui_adm_kind_npc">NPC Storekeeper</span></button>
+                            <button type="button" class="sort-btn mode-tab" id="npc-kind-player"><i class="fa-solid fa-user-tie"></i> <span data-i18n="ui_adm_kind_player">Player Owner</span></button>
+                        </div>
+                    </div>
+                    <p class="adm-hint hidden adm-warn" id="npc-kind-warn" data-i18n="ui_adm_kind_warn">Changing who runs this store clears its stock and till.</p>
+                    <label class="adm-field"><span data-i18n="cl_npc_name" class="req">Store Name</span>
+                        <input type="text" id="npc-name" maxlength="100"></label>
+                    <label class="adm-field" id="npc-model-field"><span data-i18n="cl_npc_model" class="req">NPC Model</span>
+                        <select id="npc-model"></select></label>
+
+                    <div class="adm-section-title"><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="ui_adm_sec_position">Position</span></div>
+                    <div class="adm-grid4">
+                        <label class="adm-field"><span data-i18n="cl_field_x">X</span><input type="number" step="0.01" id="npc-x"></label>
+                        <label class="adm-field"><span data-i18n="cl_field_y">Y</span><input type="number" step="0.01" id="npc-y"></label>
+                        <label class="adm-field"><span data-i18n="cl_field_z">Z</span><input type="number" step="0.01" id="npc-z"></label>
+                        <label class="adm-field"><span data-i18n="cl_field_heading">H</span><input type="number" step="0.1" id="npc-h"></label>
+                    </div>
+                    <button class="wood-btn muted adm-wide" id="npc-use-pos"><i class="fa-solid fa-person-walking"></i> <span data-i18n="ui_adm_use_pos">Use My Position</span></button>
+
+                    <div class="adm-section-title"><i class="fa-solid fa-store"></i> <span data-i18n="ui_adm_sec_shop">Store</span></div>
+                    <label class="adm-check" id="npc-is-shop-wrap"><input type="checkbox" id="npc-is-shop"> <span data-i18n="ui_adm_is_shop">This NPC is a storekeeper</span></label>
+                    <div id="npc-shop-fields">
+                        <div class="adm-grid2">
+                            <label class="adm-field"><span data-i18n="cl_shop_identifier" class="req">Store ID</span><input type="text" id="adm-shop-name" maxlength="100"></label>
+                            <label class="adm-field"><span data-i18n="cl_shop_display" class="req">Store Label</span><input type="text" id="adm-shop-label" maxlength="100"></label>
+                        </div>
+                        <label class="adm-field"><span data-i18n="cl_shop_type">Store Type</span>
+                            <select id="adm-shop-type">
+                                <option value="both" data-i18n="cl_shop_both">Buy &amp; Sell</option>
+                                <option value="buy" data-i18n="cl_shop_buy">Buy only</option>
+                                <option value="sell" data-i18n="cl_shop_sell">Sell only</option>
+                            </select></label>
+
+                        <div id="npc-owner-block" class="hidden">
+                            <div class="adm-section-title"><i class="fa-solid fa-key"></i> <span data-i18n="ui_adm_sec_owner">Store Owner</span></div>
+                            <p class="adm-hint" id="npc-owner-current"></p>
+                            <label class="adm-field"><span data-i18n="ui_adm_sale_price">Sale Price ($)</span><input type="number" id="npc-sale-price" min="0" step="0.01" autocomplete="off"></label>
+                            <p class="adm-hint" data-i18n="ui_adm_sale_hint">While the store has no owner, players can buy it for this price. Leave empty to keep it closed.</p>
+                            <label class="adm-field"><span data-i18n="ui_adm_owner_assign">Assign Owner (Online Player)</span><select id="npc-owner-id"></select></label>
+                            <label class="adm-check" id="npc-owner-clear-wrap"><input type="checkbox" id="npc-owner-clear"> <span data-i18n="ui_adm_owner_clear">Remove current owner</span></label>
+                            <p class="adm-hint" data-i18n="ui_adm_owner_hint">The owner stocks the store from their own inventory, sets prices and collects the till. Stock and till stay with the store if the owner changes.</p>
+                            <div id="npc-evict-wrap" class="hidden">
+                                <label class="adm-check"><input type="checkbox" id="npc-evict-force"> <span data-i18n="ui_adm_evict_force">Forfeit stock and till if the owner is offline</span></label>
+                                <button type="button" class="wood-btn muted adm-danger" id="npc-evict"><i class="fa-solid fa-door-open"></i> <span id="npc-evict-label" data-i18n="ui_adm_evict">Evict Owner</span></button>
+                                <p class="adm-hint" data-i18n="ui_adm_evict_hint">Stock, till and store sign go back to the owner. Sign stores are removed; admin stores are emptied and left unowned.</p>
+                            </div>
+                        </div>
+
+                        <div id="npc-items-block">
+                        <div class="adm-section-title"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="ui_adm_sec_items">Store Items</span> <span class="qty-pill" id="adm-item-count">0</span></div>
+                        <div class="adm-items-head">
+                            <span data-i18n="cl_field_item">Item</span><span data-i18n="cl_field_price">Price</span><span data-i18n="ui_adm_stock">Stock</span><span></span>
+                        </div>
+                        <div id="adm-items"></div>
+                        <p class="adm-hint hidden" id="adm-items-empty" data-i18n="ui_adm_no_items">No items yet</p>
+                        <p class="adm-hint" data-i18n="ui_adm_stock_hint">Leave stock empty for unlimited.</p>
+                        <button class="wood-btn muted adm-wide" id="adm-add-item"><i class="fa-solid fa-plus"></i> <span data-i18n="ui_adm_add_item">Add Item</span></button>
+                        </div>
+
+                        <div id="npc-blip-block">
+                            <div class="adm-section-title"><i class="fa-solid fa-map-pin"></i> <span data-i18n="ui_adm_sec_blip">Map Blip</span></div>
+                            <label class="adm-check"><input type="checkbox" id="npc-make-blip"> <span data-i18n="cl_create_blip_chk">Create a blip for this store?</span></label>
+                            <div id="npc-blip-fields" class="hidden">
+                                <label class="adm-field"><span data-i18n="cl_blip_name">Blip Name</span><input type="text" id="npc-blip-name" maxlength="100"></label>
+                                <div class="adm-grid2">
+                                    <label class="adm-field"><span data-i18n="cl_blip_type">Blip Type</span><select id="npc-blip-sprite"></select></label>
+                                    <label class="adm-field"><span data-i18n="cl_blip_color">Blip Color</span><select id="npc-blip-color"></select></label>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="adm-hint hidden" id="npc-linked-blip"></p>
+                    </div>
+                </div>
+                <div class="adm-footer">
+                    <div class="adm-footer-tools" id="npc-tools">
+                        <button class="circle-btn" id="npc-manage" data-i18n-title="ui_st_manage" title="Manage"><i class="fa-solid fa-vault"></i></button>
+                        <button class="circle-btn" id="npc-teleport" data-i18n-title="ui_adm_teleport" title="Teleport"><i class="fa-solid fa-location-arrow"></i></button>
+                        <button class="circle-btn" id="npc-duplicate" data-i18n-title="ui_adm_duplicate" title="Duplicate"><i class="fa-solid fa-copy"></i></button>
+                        <button class="circle-btn adm-danger" id="npc-delete" data-i18n-title="ui_adm_delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <button class="wood-btn" id="npc-save"><i class="fa-solid fa-floppy-disk"></i> <span id="npc-save-label" data-i18n="ui_adm_save">Save</span></button>
+                </div>
+            </div>
+
+            <!-- BLIP EDITOR -->
+            <div class="adm-view hidden" id="adm-blip-view">
+                <div class="adm-scroll adm-form">
+                    <div class="adm-section-title"><i class="fa-solid fa-map-pin"></i> <span data-i18n="ui_adm_sec_blip">Map Blip</span></div>
+                    <label class="adm-field"><span data-i18n="cl_blip_name" class="req">Blip Name</span><input type="text" id="blip-name" maxlength="100"></label>
+                    <div class="adm-grid2">
+                        <label class="adm-field"><span data-i18n="cl_blip_type">Blip Type</span><select id="blip-sprite"></select></label>
+                        <label class="adm-field"><span data-i18n="cl_blip_color">Blip Color</span><select id="blip-color"></select></label>
+                    </div>
+                    <div class="adm-section-title"><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="ui_adm_sec_position">Position</span></div>
+                    <div class="adm-grid3">
+                        <label class="adm-field"><span data-i18n="cl_field_x">X</span><input type="number" step="0.01" id="blip-x"></label>
+                        <label class="adm-field"><span data-i18n="cl_field_y">Y</span><input type="number" step="0.01" id="blip-y"></label>
+                        <label class="adm-field"><span data-i18n="cl_field_z">Z</span><input type="number" step="0.01" id="blip-z"></label>
+                    </div>
+                    <button class="wood-btn muted adm-wide" id="blip-use-pos"><i class="fa-solid fa-person-walking"></i> <span data-i18n="ui_adm_use_pos">Use My Position</span></button>
+                    <p class="adm-hint hidden" id="blip-linked"></p>
+                </div>
+                <div class="adm-footer">
+                    <div class="adm-footer-tools" id="blip-tools">
+                        <button class="circle-btn" id="blip-teleport" data-i18n-title="ui_adm_teleport" title="Teleport"><i class="fa-solid fa-location-arrow"></i></button>
+                        <button class="circle-btn" id="blip-visibility" data-i18n-title="cl_toggle_visibility" title="Visibility"><i class="fa-solid fa-eye"></i></button>
+                        <button class="circle-btn" id="blip-duplicate" data-i18n-title="ui_adm_duplicate" title="Duplicate"><i class="fa-solid fa-copy"></i></button>
+                        <button class="circle-btn adm-danger" id="blip-delete" data-i18n-title="ui_adm_delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <button class="wood-btn" id="blip-save"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="ui_adm_save">Save</span></button>
+                </div>
+            </div>
+
+            <!-- PRESET EDITOR (dropdown options for NPC models / blip types) -->
+            <div class="adm-view hidden" id="adm-preset-view">
+                <div class="adm-scroll adm-form">
+                    <div class="adm-section-title"><i class="fa-solid fa-list-check"></i> <span data-i18n="ui_adm_sec_preset">Dropdown Option</span></div>
+                    <label class="adm-field"><span data-i18n="ui_adm_preset_kind">Type</span>
+                        <select id="preset-kind">
+                            <option value="model" data-i18n="ui_adm_kind_model">NPC Model</option>
+                            <option value="blip" data-i18n="ui_adm_kind_blip">Blip Type</option>
+                        </select></label>
+                    <label class="adm-field"><span data-i18n="ui_adm_preset_label">Label</span>
+                        <input type="text" id="preset-label" maxlength="100"></label>
+                    <label class="adm-field"><span data-i18n="ui_adm_preset_value" class="req">Value</span>
+                        <input type="text" id="preset-value" maxlength="100" autocomplete="off"></label>
+                    <p class="adm-hint" id="preset-hint"></p>
+                </div>
+                <div class="adm-footer">
+                    <div class="adm-footer-tools" id="preset-tools">
+                        <button class="circle-btn adm-danger" id="preset-delete" data-i18n-title="ui_adm_delete" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <button class="wood-btn" id="preset-save"><i class="fa-solid fa-floppy-disk"></i> <span id="preset-save-label" data-i18n="ui_adm_save">Save</span></button>
+                </div>
+            </div>
+
+            <!-- OVERVIEW -->
+            <div class="adm-view hidden" id="adm-overview-view">
+                <div class="adm-scroll">
+                    <div class="ov-stats" id="ov-stats"></div>
+                    <div class="adm-section-title"><i class="fa-solid fa-store"></i> <span data-i18n="ui_ov_stores">Stores</span> <span class="qty-pill" id="ov-store-count">0</span></div>
+                    <div class="adm-toolbar">
+                        <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="ov-search" data-i18n-ph="ui_adm_search" placeholder="Search..." autocomplete="off"></div>
+                        <button class="circle-btn" id="ov-refresh" data-i18n-title="ui_ov_refresh" title="Refresh"><i class="fa-solid fa-rotate"></i></button>
+                    </div>
+                    <div class="adm-chips" id="ov-filters"></div>
+                    <div id="ov-stores"></div>
+                    <p class="adm-hint hidden" id="ov-empty" data-i18n="cl_no_results">No results</p>
+                    <div class="adm-section-title"><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="ui_ov_activity">Recent activity</span></div>
+                    <div id="ov-activity" class="mng-ledger"></div>
+                    <p class="adm-hint hidden" id="ov-activity-empty" data-i18n="ui_ov_no_activity">Nothing yet</p>
+                </div>
+                <div class="adm-footer">
+                    <button class="wood-btn muted" id="ov-upkeep"><i class="fa-solid fa-hourglass-half"></i> <span data-i18n="ui_ov_run_upkeep">Run upkeep now</span></button>
+                </div>
+            </div>
+
+            <!-- STORE MANAGEMENT -->
+            <div class="adm-view hidden" id="adm-store-view">
+                <div class="adm-scroll">
+                    <div class="st-head" id="st-head"></div>
+                    <div class="adm-chips st-tabs">
+                        <button class="adm-chip active" data-st-tab="finance"><span data-i18n="ui_st_tab_finance">Finance</span></button>
+                        <button class="adm-chip" data-st-tab="upkeep"><span data-i18n="ui_st_tab_upkeep">Upkeep</span></button>
+                        <button class="adm-chip" data-st-tab="staff"><span data-i18n="ui_st_tab_staff">Staff</span></button>
+                        <button class="adm-chip" data-st-tab="owner"><span data-i18n="ui_st_tab_owner">Owner</span></button>
+                    </div>
+
+                    <div id="st-pane-finance">
+                        <div class="st-till"><span data-i18n="ui_st_till">Till</span><b id="st-till">$0.00</b><em id="st-till-src"></em></div>
+                        <div class="ov-stats" id="st-stats"></div>
+                        <div class="adm-section-title"><i class="fa-solid fa-coins"></i> <span data-i18n="ui_st_adjust">Adjust till</span></div>
+                        <div class="adm-grid2">
+                            <label class="adm-field"><span data-i18n="ui_st_amount" class="req">Amount</span><input type="number" id="st-amount" min="0.01" step="0.01" autocomplete="off"></label>
+                            <label class="adm-field"><span data-i18n="ui_st_reason" class="req">Reason</span><input type="text" id="st-reason" maxlength="100" autocomplete="off"></label>
+                        </div>
+                        <div class="st-btn-row">
+                            <button class="wood-btn muted" id="st-till-add"><i class="fa-solid fa-plus"></i> <span data-i18n="ui_st_add">Add</span></button>
+                            <button class="wood-btn muted" id="st-till-remove"><i class="fa-solid fa-minus"></i> <span data-i18n="ui_st_remove">Remove</span></button>
+                            <button class="wood-btn muted" id="st-till-payout"><i class="fa-solid fa-hand-holding-dollar"></i> <span data-i18n="ui_st_payout">Pay to owner</span></button>
+                        </div>
+                        <div class="adm-section-title"><i class="fa-solid fa-book"></i> <span data-i18n="ui_st_ledger">Ledger</span></div>
+                        <div class="adm-chips" id="st-ledger-kinds"></div>
+                        <div id="st-ledger" class="mng-ledger"></div>
+                        <p class="adm-hint hidden" id="st-ledger-empty" data-i18n="ui_ov_no_activity">Nothing yet</p>
+                        <button class="wood-btn muted adm-wide hidden" id="st-ledger-more"><span data-i18n="ui_st_more">Load more</span></button>
+                    </div>
+
+                    <div id="st-pane-upkeep" class="hidden">
+                        <p class="adm-hint" id="st-upkeep-na" data-i18n="ui_st_upkeep_na">This store has no upkeep.</p>
+                        <div id="st-upkeep-body">
+                            <div class="ov-stats" id="st-upkeep-stats"></div>
+                            <div class="st-btn-row">
+                                <button class="wood-btn muted" id="st-up-collect"><i class="fa-solid fa-money-bill-transfer"></i> <span data-i18n="ui_st_up_collect">Collect from till</span></button>
+                                <button class="wood-btn muted" id="st-up-waive"><i class="fa-solid fa-eraser"></i> <span data-i18n="ui_st_up_waive">Waive debt</span></button>
+                                <button class="wood-btn muted" id="st-up-reset"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="ui_st_up_reset">Restart timer</span></button>
+                            </div>
+                            <div class="adm-grid2">
+                                <label class="adm-field"><span data-i18n="ui_st_up_set_owed">Set amount owed</span><input type="number" id="st-up-owed" min="0" step="0.01" autocomplete="off"></label>
+                                <label class="adm-field"><span data-i18n="ui_st_up_postpone_h">Postpone by (hours)</span><input type="number" id="st-up-hours" min="1" step="1" autocomplete="off"></label>
+                            </div>
+                            <div class="st-btn-row">
+                                <button class="wood-btn muted" id="st-up-setowed"><span data-i18n="ui_st_apply">Apply</span></button>
+                                <button class="wood-btn muted" id="st-up-postpone"><span data-i18n="ui_st_apply">Apply</span></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="st-pane-staff" class="hidden">
+                        <div id="st-staff"></div>
+                        <p class="adm-hint" id="st-staff-empty"></p>
+                    </div>
+
+                    <div id="st-pane-owner" class="hidden">
+                        <div class="st-owner-card" id="st-owner-card"></div>
+                        <div class="adm-section-title"><i class="fa-solid fa-right-left"></i> <span data-i18n="ui_st_transfer">Transfer ownership</span></div>
+                        <label class="adm-field"><span data-i18n="ui_st_new_owner">New owner (online)</span><select id="st-owner-pick"></select></label>
+                        <label class="adm-field"><span data-i18n="ui_st_new_owner_cid">or citizen ID</span><input type="text" id="st-owner-cid" maxlength="50" autocomplete="off"></label>
+                        <button class="wood-btn muted adm-wide" id="st-transfer"><i class="fa-solid fa-right-left"></i> <span data-i18n="ui_st_transfer_btn">Transfer</span></button>
+                        <div class="adm-section-title"><i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="ui_st_danger">Close store</span></div>
+                        <div class="st-btn-row">
+                            <button class="wood-btn muted adm-danger-btn" id="st-evict"><i class="fa-solid fa-door-open"></i> <span data-i18n="ui_st_evict">Evict (return stock)</span></button>
+                            <button class="wood-btn muted adm-danger-btn" id="st-repo"><i class="fa-solid fa-gavel"></i> <span data-i18n="ui_st_repo">Repossess (forfeit)</span></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="adm-footer">
+                    <div class="adm-footer-tools">
+                        <button class="circle-btn" id="st-teleport" data-i18n-title="ui_adm_teleport" title="Teleport"><i class="fa-solid fa-location-arrow"></i></button>
+                    </div>
+                    <button class="wood-btn" id="st-edit"><i class="fa-solid fa-pen"></i> <span data-i18n="ui_st_edit">Edit store</span></button>
+                </div>
+            </div>
+
+            <!-- AUDIT LOG -->
+            <div class="adm-view hidden" id="adm-audit-view">
+                <div class="adm-scroll">
+                    <p class="adm-hint" data-i18n="ui_au_hint">Admin changes and store sales, newest first.</p>
+                    <div id="au-list" class="mng-ledger"></div>
+                    <p class="adm-hint hidden" id="au-empty" data-i18n="ui_au_empty">Nothing logged yet</p>
+                    <button class="wood-btn muted adm-wide hidden" id="au-more"><span data-i18n="ui_st_more">Load more</span></button>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div class="adm-view hidden" id="adm-settings-view">
+                <div class="adm-scroll"><p class="adm-hint" data-i18n="ui_set_hint">Changes apply live. Reset a value to return to the config.lua default.</p><div id="set-body"></div></div>
+                <div class="adm-footer">
+                    <span class="adm-hint" id="set-dirty"></span>
+                    <div class="st-btn-row">
+                        <button class="wood-btn muted" id="set-discard" disabled><span data-i18n="ui_set_discard">Discard</span></button>
+                        <button class="wood-btn" id="set-save" disabled><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="ui_adm_save">Save</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Item picker -->
+        <div class="modal hidden" id="adm-picker">
+            <div class="modal-backdrop" data-adm-dismiss></div>
+            <div class="modal-container adm-picker-box">
+                <div class="modal-header">
+                    <div class="modal-title-section"><h2 data-i18n="ui_adm_pick_item">Choose Item</h2></div>
+                    <button class="circle-btn" data-adm-dismiss><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="ink-divider"></div>
+                <div class="modal-body">
+                    <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="adm-picker-search" data-i18n-ph="cl_search_ph" placeholder="Search..." autocomplete="off"></div>
+                    <div class="adm-picker-list" id="adm-picker-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirm -->
+        <div class="modal hidden" id="adm-confirm">
+            <div class="modal-backdrop" data-adm-dismiss></div>
+            <div class="modal-container">
+                <div class="modal-header"><div class="modal-title-section"><h2 id="adm-confirm-title"></h2></div></div>
+                <div class="ink-divider"></div>
+                <div class="modal-body"><p class="adm-confirm-text" id="adm-confirm-text"></p></div>
+                <div class="modal-footer">
+                    <button class="wood-btn muted" data-adm-dismiss><span data-i18n="ui_adm_cancel">Cancel</span></button>
+                    <button class="wood-btn adm-danger-btn" id="adm-confirm-ok"><i class="fa-solid fa-trash" id="adm-confirm-icon"></i> <span id="adm-confirm-label" data-i18n="ui_adm_delete">Delete</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         OWNER STORE MANAGEMENT (player-owned stores)
+         ============================================ -->
+    <div id="manage-container" class="hidden">
+        <div class="mng-panel">
+            <div class="shop-header mng-header">
+                <span class="circle-btn mng-seal"><i class="fa-solid fa-key"></i></span>
+                <div class="header-content">
+                    <h1 class="shop-name mng-title" id="mng-title">Store</h1>
+                    <p class="shop-subtitle" data-i18n="ui_mng_subtitle">Store Management</p>
+                </div>
+                <button class="circle-btn" id="mng-close" data-i18n-title="ui_btn_close" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="section-divider"><span>&#9670;</span></div>
+
+            <!-- Till -->
+            <div class="mng-till" id="mng-till">
+                <div class="mng-till-info">
+                    <span class="mng-label" data-i18n="ui_mng_till">Till</span>
+                    <span class="mng-till-value" id="mng-balance">$0.00</span>
+                </div>
+                <input type="number" min="0.01" step="0.01" class="mng-input mng-till-input" id="mng-withdraw-amt" data-i18n-ph="ui_mng_amount" placeholder="Amount">
+                <button class="wood-btn" id="mng-withdraw"><i class="fa-solid fa-sack-dollar"></i> <span data-i18n="ui_mng_withdraw">Withdraw</span></button>
+                <button class="wood-btn muted" id="mng-withdraw-all"><span data-i18n="ui_mng_all">All</span></button>
+            </div>
+            <p class="mng-hint mng-limit hidden" id="mng-withdraw-left"></p>
+
+            <div class="mng-tabs">
+                <button class="sort-btn mode-tab active" data-mng-tab="stock"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="ui_mng_tab_stock">Shelves</span> <span class="qty-pill" id="mng-stock-count">0</span></button>
+                <button class="sort-btn mode-tab" data-mng-tab="add" id="mng-tab-add"><i class="fa-solid fa-box-open"></i> <span data-i18n="ui_mng_tab_add">Add Stock</span></button>
+                <button class="sort-btn mode-tab" data-mng-tab="wholesale" id="mng-tab-wholesale"><i class="fa-solid fa-truck"></i> <span data-i18n="ui_mng_tab_wholesale">Wholesale</span></button>
+                <button class="sort-btn mode-tab" data-mng-tab="ledger" id="mng-tab-ledger"><i class="fa-solid fa-book"></i> <span data-i18n="ui_mng_tab_ledger">Ledger</span></button>
+                <button class="sort-btn mode-tab" data-mng-tab="settings" id="mng-tab-settings"><i class="fa-solid fa-gear"></i> <span data-i18n="ui_mng_tab_settings">Settings</span></button>
+                <button class="sort-btn mode-tab" data-mng-tab="staff" id="mng-tab-staff"><i class="fa-solid fa-user-tie"></i> <span data-i18n="ui_mng_tab_staff">Staff</span></button>
+            </div>
+
+            <div class="mng-upkeep hidden" id="mng-upkeep-banner">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span id="mng-upkeep-banner-text"></span>
+                <button class="wood-btn" id="mng-upkeep-pay"><i class="fa-solid fa-coins"></i> <span data-i18n="ui_mng_upkeep_pay">Pay Upkeep</span></button>
+            </div>
+
+            <div class="mng-toolbar" id="mng-toolbar">
+                <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="mng-search" data-i18n-ph="ui_search_ph" placeholder="Search items..." autocomplete="off"></div>
+            </div>
+
+            <div class="mng-scroll" id="mng-stock-view"></div>
+            <div class="mng-scroll hidden" id="mng-add-view"></div>
+            <div class="mng-scroll hidden" id="mng-wholesale-view"></div>
+            <div class="mng-scroll hidden" id="mng-ledger-view"></div>
+            <div class="mng-scroll hidden" id="mng-staff-view"></div>
+            <div class="mng-scroll mng-form hidden" id="mng-settings-view">
+                <div class="mng-section" id="mng-settings-main">
+                    <div class="mng-section-title"><i class="fa-solid fa-store"></i> <span data-i18n="ui_mng_sec_details">Store Details</span></div>
+                    <label class="mng-field"><span data-i18n="ui_mng_sign">Store Sign</span>
+                        <input type="text" class="mng-input" id="mng-label" maxlength="100"></label>
+                    <div class="mng-field"><span data-i18n="ui_mng_counter">Counter</span>
+                        <div class="mng-type-tabs">
+                            <button class="sort-btn mode-tab" data-mng-type="both" data-i18n="cl_shop_both">Buy &amp; Sell</button>
+                            <button class="sort-btn mode-tab" data-mng-type="buy" data-i18n="cl_shop_buy">Buy only</button>
+                            <button class="sort-btn mode-tab" data-mng-type="sell" data-i18n="cl_shop_sell">Sell only</button>
+                        </div>
+                        <p class="mng-hint" id="mng-buyback-hint"></p>
+                    </div>
+                    <button class="wood-btn mng-wide" id="mng-save-settings"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="ui_adm_save">Save</span></button>
+                </div>
+                <div class="mng-section hidden" id="mng-bulk-block">
+                    <div class="mng-section-title"><i class="fa-solid fa-tags"></i> <span data-i18n="ui_mng_sec_bulk">Adjust All Prices</span></div>
+                    <p class="mng-hint" data-i18n="ui_mng_bulk_hint">Raise or lower every listing by a percentage, for example 10 or -15.</p>
+                    <div class="mng-inline">
+                        <input type="number" class="mng-input" id="mng-bulk-pct" step="0.5" min="-90" max="500" data-i18n-ph="ui_mng_bulk_pct" placeholder="%">
+                        <button class="wood-btn" id="mng-bulk-apply"><i class="fa-solid fa-check"></i> <span data-i18n="ui_mng_bulk_apply">Apply</span></button>
+                    </div>
+                </div>
+                <div class="mng-section hidden" id="mng-resale-block">
+                    <div class="mng-section-title"><i class="fa-solid fa-handshake"></i> <span data-i18n="ui_mng_sec_resale">Sell Store</span></div>
+                    <p class="mng-hint" id="mng-resale-hint"></p>
+                    <div class="mng-inline">
+                        <input type="number" class="mng-input" id="mng-resale-price" step="0.01" min="0" data-i18n-ph="ui_mng_resale_price" placeholder="$">
+                        <button class="wood-btn" id="mng-resale-set"><i class="fa-solid fa-tag"></i> <span data-i18n="ui_mng_resale_set">List For Sale</span></button>
+                        <button class="wood-btn muted" id="mng-resale-clear"><span data-i18n="ui_mng_resale_clear">Take Off Sale</span></button>
+                    </div>
+                </div>
+                <div class="mng-section hidden" id="mng-upkeep-block">
+                    <div class="mng-section-title"><i class="fa-solid fa-coins"></i> <span data-i18n="ui_mng_sec_upkeep">Upkeep</span></div>
+                    <p class="mng-hint" id="mng-upkeep-hint"></p>
+                </div>
+                <div class="mng-section hidden" id="mng-pickup-block">
+                    <div class="mng-section-title"><i class="fa-solid fa-dolly"></i> <span data-i18n="ui_mng_sec_move">Move Store</span></div>
+                    <p class="mng-hint" data-i18n="ui_mng_pickup_hint">Take your sign back to set up somewhere else. Name, stock, prices and till are kept. Use the sign to place it again.</p>
+                    <button class="wood-btn muted mng-wide" id="mng-pickup"><i class="fa-solid fa-dolly"></i> <span id="mng-pickup-label" data-i18n="ui_mng_pickup">Pick Up &amp; Move</span></button>
+                </div>
+                <div class="mng-section mng-section-danger hidden" id="mng-packup-block">
+                    <div class="mng-section-title"><i class="fa-solid fa-box-archive"></i> <span data-i18n="ui_mng_sec_close">Close Store</span></div>
+                    <p class="mng-hint" data-i18n="ui_mng_packup_hint">Shelves must be empty. The till is paid out and you get your store sign back.</p>
+                    <button class="wood-btn muted mng-wide mng-danger" id="mng-packup"><i class="fa-solid fa-box-archive"></i> <span id="mng-packup-label" data-i18n="ui_mng_packup">Pack Up Store</span></button>
+                </div>
+            </div>
+            <div class="no-items hidden" id="mng-empty"><i class="fa-solid fa-box-open"></i><p id="mng-empty-text"></p></div>
+
+            <div class="mng-footer">
+                <span class="mng-hint" id="mng-footer-hint"></span>
+            </div>
+        </div>
+
+        <!-- Quantity / price modal -->
+        <div class="modal hidden" id="mng-modal">
+            <div class="modal-backdrop" data-mng-dismiss></div>
+            <div class="modal-container">
+                <div class="modal-header">
+                    <div class="item-icon-large" id="mng-modal-icon"></div>
+                    <div class="modal-title-section">
+                        <h2 id="mng-modal-title">Item</h2>
+                        <span class="modal-item-type" id="mng-modal-sub"></span>
+                    </div>
+                </div>
+                <div class="ink-divider"></div>
+                <div class="modal-body mng-form">
+                    <label class="mng-field" id="mng-modal-qty-wrap"><span data-i18n="ui_mng_qty">Quantity</span>
+                        <div class="mng-qty-row">
+                            <input type="number" min="1" step="1" class="mng-input" id="mng-modal-qty" value="1">
+                            <button class="wood-btn muted" id="mng-modal-max"><span data-i18n="ui_mng_max">Max</span></button>
+                        </div></label>
+                    <label class="mng-field" id="mng-modal-price-wrap"><span data-i18n="ui_mng_price">Price Each</span>
+                        <input type="number" min="0" step="0.01" class="mng-input" id="mng-modal-price"></label>
+                </div>
+                <div class="modal-footer">
+                    <button class="wood-btn muted" data-mng-dismiss><span data-i18n="ui_adm_cancel">Cancel</span></button>
+                    <button class="wood-btn" id="mng-modal-ok"><i class="fa-solid fa-check"></i> <span id="mng-modal-ok-label">OK</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         SHOP SIGN PLACEMENT (shopsign item)
+         ============================================ -->
+    <div id="sign-container" class="hidden">
+        <div class="mng-panel sign-panel">
+            <div class="shop-header mng-header">
+                <span class="circle-btn mng-seal"><i class="fa-solid fa-sign-hanging"></i></span>
+                <div class="header-content">
+                    <h1 class="shop-name mng-title" data-i18n="ui_sign_title">Place Store Sign</h1>
+                    <p class="shop-subtitle" data-i18n="ui_sign_sub">Open your own store</p>
+                </div>
+                <button class="circle-btn" id="sign-cancel-x" data-i18n-title="ui_btn_close" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="section-divider"><span>&#9670;</span></div>
+            <div class="mng-form sign-body">
+                <label class="mng-field"><span data-i18n="ui_sign_name">Store Name</span>
+                    <input type="text" class="mng-input" id="sign-label" maxlength="60"></label>
+                <div class="mng-field"><span data-i18n="ui_mng_counter">Counter</span>
+                    <div class="mng-type-tabs">
+                        <button class="sort-btn mode-tab" data-sign-type="both" data-i18n="cl_shop_both">Buy &amp; Sell</button>
+                        <button class="sort-btn mode-tab" data-sign-type="buy" data-i18n="cl_shop_buy">Buy only</button>
+                        <button class="sort-btn mode-tab" data-sign-type="sell" data-i18n="cl_shop_sell">Sell only</button>
+                    </div>
+                </div>
+                <p class="mng-hint" data-i18n="ui_sign_hint">Stand where customers will find you. The sign is placed in front of you.</p>
+            </div>
+            <div class="modal-footer sign-footer">
+                <button class="wood-btn muted" id="sign-cancel"><span data-i18n="ui_adm_cancel">Cancel</span></button>
+                <button class="wood-btn muted" id="sign-reposition"><i class="fa-solid fa-arrows-up-down-left-right"></i> <span data-i18n="ui_sign_reposition">Reposition</span></button>
+                <button class="wood-btn" id="sign-confirm"><i class="fa-solid fa-store"></i> <span data-i18n="ui_sign_place">Open Store</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign positioning key help (no focus: the player keeps control) -->
+    <div id="sign-help" class="hidden">
+        <div class="sign-help-panel">
+            <div class="sign-help-title" data-i18n="ui_sign_help_title">Position Your Sign</div>
+            <div class="ink-divider"></div>
+            <div class="sign-help-row"><span class="sign-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span data-i18n="ui_sign_key_move">Walk - the sign follows you</span></div>
+            <div class="sign-help-row"><span class="sign-keys"><kbd>&larr;</kbd><kbd>&rarr;</kbd></span><span data-i18n="ui_sign_rotate">Rotate</span></div>
+            <div class="sign-help-row"><span class="sign-keys"><kbd>&uarr;</kbd><kbd>&darr;</kbd></span><span data-i18n="ui_sign_distance">Distance</span></div>
+            <div class="sign-help-row"><span class="sign-keys"><kbd class="wide">Enter</kbd></span><span data-i18n="ui_sign_key_confirm">Confirm position</span></div>
+            <div class="sign-help-row"><span class="sign-keys"><kbd class="wide">Backspace</kbd></span><span data-i18n="ui_adm_cancel">Cancel</span></div>
+        </div>
+    </div>
+
+
+    <!-- BUY STORE CONFIRM -->
+    <div id="buy-confirm" class="hidden">
+        <div class="bc-backdrop"></div>
+        <div class="bc-card">
+            <h2 id="bc-title"></h2>
+            <div class="ink-divider"></div>
+            <p id="bc-text"></p>
+            <div class="bc-actions">
+                <button class="wood-btn muted" id="bc-cancel"></button>
+                <button class="wood-btn" id="bc-ok"></button>
+                <button class="wood-btn hidden" id="bc-bank"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="admin.js"></script>
+    <script src="manage.js"></script>
+    <script src="admin-ext.js"></script>
+    <script src="buy-confirm.js"></script>
+</body>
+</html>
