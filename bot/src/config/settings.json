@@ -1,0 +1,278 @@
+{
+  "serverName": "West Haven",
+  "botName": "The Telegraph",
+  "timezone": "Asia/Kolkata",
+  "maxPlayers": 64,
+  "colors": {
+    "parchment": "#E8D9B5",
+    "leather": "#8B5A2B",
+    "gold": "#C9A227",
+    "blood_red": "#8B1E1E",
+    "dust": "#A89B7C",
+    "sage": "#5F7A4A",
+    "ink": "#2B2118"
+  },
+  "emojis": {
+    "revolver": "🔫",
+    "star": "⭐",
+    "horse": "🐎",
+    "campfire": "🔥",
+    "whiskey": "🍺",
+    "wanted": "📜",
+    "telegram": "📨",
+    "gold_bar": "🪙",
+    "tick": "✅",
+    "cross": "❌"
+  },
+  "images": {
+    "wantedPoster": { "image": null, "thumbnail": null },
+    "welcome": { "image": null, "thumbnail": null },
+    "station": { "image": null, "thumbnail": null }
+  },
+  "roleGroups": {
+    "staff": ["owner", "head_admin", "admin", "moderator", "support", "staff_trainee"],
+    "admins": ["owner", "head_admin", "admin"],
+    "headAdmins": ["owner", "head_admin"],
+    "players": [
+      "owner",
+      "head_admin",
+      "admin",
+      "moderator",
+      "support",
+      "staff_trainee",
+      "developer",
+      "event_team",
+      "on_loa",
+      "lawman",
+      "doctor",
+      "business_owner",
+      "gang_leader",
+      "newspaper_writer",
+      "streamer",
+      "supporter",
+      "whitelisted"
+    ]
+  },
+  "ticketTypes": {
+    "general_help": {
+      "label": "General Help",
+      "handlingRoles": ["support", "moderator", "admin", "head_admin", "owner"]
+    },
+    "bug_report": {
+      "label": "Bug Report",
+      "handlingRoles": ["support", "developer", "moderator", "admin", "head_admin", "owner"]
+    },
+    "player_report": {
+      "label": "Player Report",
+      "handlingRoles": ["moderator", "admin", "head_admin", "owner"],
+      "requiresAccused": true
+    },
+    "refund_compensation": {
+      "label": "Refund or Compensation",
+      "handlingRoles": ["admin", "head_admin", "owner"]
+    },
+    "business_registration": {
+      "label": "Business Registration",
+      "handlingRoles": ["admin", "head_admin", "owner"]
+    },
+    "gang_registration": {
+      "label": "Gang Registration",
+      "handlingRoles": ["admin", "head_admin", "owner"]
+    },
+    "character_death": {
+      "label": "Character Death (PK/CK)",
+      "handlingRoles": ["admin", "head_admin", "owner"]
+    },
+    "ban_appeal": {
+      "label": "Ban Appeal",
+      "handlingRoles": ["head_admin", "owner"]
+    },
+    "staff_complaint": {
+      "label": "Staff Complaint",
+      "handlingRoles": ["admin", "head_admin", "owner"]
+    }
+  },
+  "logging": {
+    "flushIntervalMs": 2500,
+    "maxBatchSize": 10,
+    "largeMoneyAlertThreshold": 500,
+    "channels": {
+      "joins": "log_joins",
+      "leaves": "log_leaves",
+      "deaths": "log_deaths",
+      "money": "log_money",
+      "items": "log_items",
+      "admin": "log_admin",
+      "moderation": "log_moderation",
+      "anticheat": "log_anticheat",
+      "tickets": "log_tickets",
+      "voice": "log_voice",
+      "applications": "log_applications",
+      "messages": "log_messages",
+      "roles": "log_roles",
+      "safety": "log_safety"
+    }
+  },
+  "applications": {
+    "denialCooldownDays": 7,
+    "draftTtlMinutes": 30,
+    "minAccountAgeDays": 7,
+    "closeApplicantHours": 24,
+    "deleteChannelDays": 7,
+    "expireNoReplyDays": 7,
+    "rulesNotices": [
+      {
+        "title": "NOTICE I — RESPECT & CONDUCT",
+        "body": "West Haven is an 18+ community. Zero tolerance for harassment, hate speech, or out-of-character toxicity in English, Tamil, Malayalam, or any language."
+      },
+      {
+        "title": "NOTICE II — ROLEPLAY & 1899 SETTING",
+        "body": "Stay in character, value your life (NVL), and keep names, dress, and stories grounded in the 1899 frontier. No RDM, VDM, metagaming, or powergaming."
+      },
+      {
+        "title": "NOTICE III — MARSHALS & DISPUTES",
+        "body": "Follow staff directions in-game and on Discord. Never argue in public chat; open a Telegram in the Telegraph Office for reports or appeals."
+      }
+    ],
+    "questions": [
+      {
+        "id": "character_name",
+        "page": 1,
+        "label": "1899 Character Name",
+        "placeholder": "e.g. Arthur Callahan",
+        "style": "short",
+        "minLength": 3,
+        "maxLength": 64,
+        "required": true
+      },
+      {
+        "id": "character_age",
+        "page": 1,
+        "label": "Character Age (18+)",
+        "placeholder": "e.g. 28",
+        "style": "short",
+        "minLength": 2,
+        "maxLength": 10,
+        "required": true
+      },
+      {
+        "id": "character_backstory",
+        "page": 1,
+        "label": "Character Backstory & Goals",
+        "placeholder": "Where are they from and what brings them to West Haven?",
+        "style": "paragraph",
+        "minLength": 30,
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "id": "rp_experience",
+        "page": 1,
+        "label": "Roleplay Experience",
+        "placeholder": "RedM, FiveM, or tabletop RP background",
+        "style": "paragraph",
+        "minLength": 10,
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "id": "scenario_answer",
+        "page": 2,
+        "label": "Scenario: Held up on a trail",
+        "placeholder": "Two armed outlaws block the trail and demand your horse. How do you RP this?",
+        "style": "paragraph",
+        "minLength": 30,
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "id": "referral",
+        "page": 2,
+        "label": "How did you find West Haven?",
+        "placeholder": "e.g. Friend, server list, YouTube, etc.",
+        "style": "short",
+        "minLength": 2,
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "id": "availability",
+        "page": 2,
+        "label": "Timezone & Usual Play Hours (IST)",
+        "placeholder": "e.g. IST evenings 8 PM - 12 AM",
+        "style": "short",
+        "minLength": 3,
+        "maxLength": 100,
+        "required": true
+      }
+    ]
+  },
+  "tickets": {
+    "maxOpenPerUser": 2,
+    "cooldownMinutes": 5,
+    "reopenDays": 7,
+    "closedDeleteDays": 7,
+    "unclaimedPingMinutes": 15,
+    "unclaimedAdminPingMinutes": 60,
+    "waitingReminderHours": 24,
+    "waitingAutoCloseHours": 72,
+    "maxChannelsPerCategory": 50,
+    "statuses": ["Open", "Claimed", "Waiting on reporter", "Escalated", "On hold", "Resolved", "Closed"],
+    "outcomes": ["Resolved", "No action", "Warning", "Kick", "Ban", "Compensated"]
+  },
+  "wallOfShame": {
+    "postActions": { "ban": true, "kick": true, "warn": true },
+    "warningExpireDays": 30
+  },
+  "status": {
+    "pollCron": "* * * * *",
+    "voiceRenameCron": "*/5 * * * *",
+    "perfCron": "*/5 * * * *",
+    "unreachableAlertThreshold": 3,
+    "cpuAlertPercent": 90,
+    "ramAlertPercent": 90,
+    "diskMinFreeGb": 10
+  },
+  "restarts": {
+    "timezone": "Asia/Kolkata",
+    "scheduleIST": ["06:00", "14:00", "22:00"],
+    "warnMinutes": [30, 15, 5, 1]
+  },
+  "perms": {
+    "aceMap": {
+      "owner": "rsgcore.god",
+      "head_admin": "rsgcore.headadmin",
+      "developer": "rsgcore.developer",
+      "admin": "rsgcore.admin",
+      "moderator": "rsgcore.mod",
+      "support": "rsgcore.helper"
+    },
+    "jobRoles": {
+      "law": "lawman",
+      "sheriff": "lawman",
+      "police": "lawman",
+      "doctor": "doctor",
+      "medic": "doctor",
+      "ems": "doctor"
+    }
+  },
+  "safety": {
+    "antiRaidJoins": 8,
+    "antiRaidWindowSeconds": 20,
+    "minAccountAgeDays": 7,
+    "saloonStickyEveryMessages": 50,
+    "blockedWords": {
+      "en": ["nigger", "faggot", "retard", "kys"],
+      "ta": ["thevidiya", "punda", "otha"],
+      "ml": ["myru", "kunna", "poori"]
+    }
+  },
+  "staffTools": {
+    "minPlaytimeMinutesForStaffApply": 600,
+    "inactivityFlagDays": 14
+  },
+  "engagement": {
+    "memberMilestones": [50, 100, 250, 500, 1000],
+    "playerMilestones": [16, 32, 48, 64]
+  }
+}

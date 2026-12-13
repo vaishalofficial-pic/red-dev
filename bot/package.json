@@ -1,0 +1,23 @@
+{
+  "name": "west-haven-telegraph-bot",
+  "version": "0.1.0",
+  "description": "The Telegraph — Discord bot for West Haven (1899 RedM RP)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "migrate": "node src/db/migrate.js",
+    "setup": "node src/modules/setup/setup-discord.js",
+    "setup:dry": "node src/modules/setup/setup-discord.js --dry-run",
+    "setup:rename": "node src/modules/setup/setup-discord.js --rename"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5",
+    "node-cron": "^3.0.3"
+  }
+}

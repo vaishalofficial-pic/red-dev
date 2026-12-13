@@ -1,0 +1,26 @@
+{
+  "_meta": { "language": "en", "needs_review": false },
+  "welcome": {
+    "dm_title": "WELCOME TO WEST HAVEN",
+    "dm_body": "A stranger rides into West Haven ({member})!\n\nTo get started:\n1. Pick your preferred language below.\n2. Read the notices in {rules}.\n3. Sign the ledger and apply in {apply}."
+  },
+  "rules": {
+    "ledger_signed": "You have confirmed you are 18+ and agreed to the West Haven rules. Head to {apply} to submit your entry application."
+  },
+  "app": {
+    "submitted": "Your application **{appNumber}** has been received. Track your progress in {channel}.",
+    "approved_title": "ENTRY GRANTED",
+    "approved_body": "Welcome to West Haven, partner!\n\nYour application **{appNumber}** has been approved and you now hold the **Settler** role.\n\n**How to Connect:**\n1. Make sure the **Discord Desktop App** (not web browser) is running *before* you launch RedM.\n2. Role sync may take up to a minute.\n3. Launch RedM and connect to **West Haven**.",
+    "denied_title": "ENTRY DENIED",
+    "denied_body": "Your application **{appNumber}** was denied.\n\n**Reason:** {reason}\n**You may reapply:** {reapplyDate}",
+    "more_info": "A Marshal needs more information for **{appNumber}**:\n{note}\n\nPlease reply in your application channel.",
+    "on_hold": "Your application **{appNumber}** has been placed **On Hold**.\n{note}"
+  },
+  "mod": {
+    "dm_title": "MARSHAL'S NOTICE — {action}",
+    "dm_body": "You received a **{action}** in West Haven.\n\n**Reason:** {reason}{extra}"
+  },
+  "ingame": {
+    "welcome": "Welcome to West Haven, partner! Keep your wits sharp and your horse fed."
+  }
+}
